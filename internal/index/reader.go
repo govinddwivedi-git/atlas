@@ -72,3 +72,12 @@ type Reader interface {
 	// ExternalID is the document's external identifier (URL, BEIR id, ...).
 	ExternalID(d DocID) string
 }
+
+// emptyIter is the iterator of a term that has no postings.
+type emptyIter struct{}
+
+func (emptyIter) DocID() DocID        { return NoMoreDocs }
+func (emptyIter) Freq() uint32        { return 0 }
+func (emptyIter) Next() DocID         { return NoMoreDocs }
+func (emptyIter) Advance(DocID) DocID { return NoMoreDocs }
+func (emptyIter) Positions() []uint32 { return nil }
