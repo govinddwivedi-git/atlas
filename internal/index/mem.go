@@ -24,9 +24,14 @@ type Mem struct {
 	postings map[TermKey]*postingsList
 }
 
+// postingsList stores one term's postings in three parallel pieces: the doc
+// IDs, the term frequencies, and one flat slice of positions in which posting
+// i owns pos[posStart[i] : posStart[i]+tfs[i]].
 type postingsList struct {
-	docs []DocID
-	tfs  []uint32
+	docs     []DocID
+	tfs      []uint32
+	posStart []uint32
+	pos      []uint32
 }
 
 // NewMem returns an empty index.
@@ -56,11 +61,12 @@ func (m *Mem) Add(doc Document) (DocID, error) {
 		m.lens[f] = append(m.lens[f], n)
 		m.totalLen[f] += uint64(n)
 
-		tf := map[string]uint32{}
+		// Tokens arrive ordered by position, so each term's positions do too.
+		positions := map[string][]uint32{}
 		for _, t := range toks {
-			tf[t.Term]++
+			positions[t.Term] = append(positions[t.Term], t.Pos)
 		}
-		for term, freq := range tf {
+		for term, ps := range positions {
 			key := TermKey{f, term}
 			pl := m.postings[key]
 			if pl == nil {
@@ -68,7 +74,9 @@ func (m *Mem) Add(doc Document) (DocID, error) {
 				m.postings[key] = pl
 			}
 			pl.docs = append(pl.docs, id) // ids only grow, so the list stays sorted
-			pl.tfs = append(pl.tfs, freq)
+			pl.tfs = append(pl.tfs, uint32(len(ps)))
+			pl.posStart = append(pl.posStart, uint32(len(pl.pos)))
+			pl.pos = append(pl.pos, ps...)
 		}
 	}
 	return id, nil
@@ -127,6 +135,11 @@ func (it *memIter) DocID() DocID {
 }
 
 func (it *memIter) Freq() uint32 { return it.pl.tfs[it.i] }
+
+func (it *memIter) Positions() []uint32 {
+	start := it.pl.posStart[it.i]
+	return it.pl.pos[start : start+it.pl.tfs[it.i]]
+}
 
 func (it *memIter) Next() DocID {
 	if it.i < len(it.pl.docs) {

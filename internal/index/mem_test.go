@@ -143,3 +143,89 @@ func TestAdvanceNeverMovesBackwards(t *testing.T) {
 		t.Fatal("exhausted iterator must stay exhausted")
 	}
 }
+
+// Positions, by hand. Analyzer output (default options, stop words leave gaps):
+//
+//	d0 body "cells divide cells"        cell@0 divid@1 cell@2
+//	d1 body "statins protect the heart" statin@0 protect@1 (the@2 removed) heart@3
+//	d2 body "cell"                      cell@0
+func TestPositions(t *testing.T) {
+	m := tiny(t)
+	posOf := func(key TermKey) map[DocID][]uint32 {
+		out := map[DocID][]uint32{}
+		for it := m.Postings(key); it.DocID() != NoMoreDocs; it.Next() {
+			out[it.DocID()] = append([]uint32(nil), it.Positions()...)
+		}
+		return out
+	}
+	if got := posOf(TermKey{FieldBody, "cell"}); !reflect.DeepEqual(got, map[DocID][]uint32{0: {0, 2}, 2: {0}}) {
+		t.Errorf("body/cell positions = %v", got)
+	}
+	if got := posOf(TermKey{FieldBody, "heart"}); !reflect.DeepEqual(got, map[DocID][]uint32{1: {3}}) {
+		t.Errorf("body/heart positions = %v (the stop word must leave a gap)", got)
+	}
+}
+
+// Identifier tokens share the position of their first part.
+func TestPositionsOfIdentifierTokens(t *testing.T) {
+	m := NewMem()
+	if _, err := m.Add(doc("d", "", "use os.path.join now")); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]uint32{"use": 0, "os.path.join": 1, "os": 1, "path": 2, "join": 3, "now": 4}
+	for term, pos := range want {
+		it := m.Postings(TermKey{FieldBody, term})
+		if it.DocID() != 0 || !reflect.DeepEqual(it.Positions(), []uint32{pos}) {
+			t.Errorf("%q positions = %v, want [%d]", term, it.Positions(), pos)
+		}
+	}
+}
+
+// For every posting of every term in a random corpus, Positions() has exactly
+// Freq() sorted entries that match the document's tokens.
+func TestPositionsConsistentWithTokens(t *testing.T) {
+	rng := rand.New(rand.NewSource(11))
+	vocab := []string{"a", "b", "c", "d", "e", "f"}
+	var docs []Document
+	m := NewMem()
+	for i := 0; i < 60; i++ {
+		n := rng.Intn(25)
+		toks := make([]analysis.Token, n)
+		for j := range toks {
+			toks[j] = analysis.Token{Term: vocab[rng.Intn(len(vocab))], Pos: uint32(j)}
+		}
+		d := Document{ExtID: string(rune('A'+i/26)) + string(rune('a'+i%26)), Body: toks}
+		docs = append(docs, d)
+		if _, err := m.Add(d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, key := range m.Terms() {
+		for it := m.Postings(key); it.DocID() != NoMoreDocs; it.Next() {
+			var want []uint32
+			for _, tk := range docs[it.DocID()].Body {
+				if tk.Term == key.Term && key.Field == FieldBody {
+					want = append(want, tk.Pos)
+				}
+			}
+			if got := it.Positions(); uint32(len(got)) != it.Freq() || !reflect.DeepEqual(got, want) {
+				t.Fatalf("%v doc %d: positions %v, freq %d, want %v", key, it.DocID(), got, it.Freq(), want)
+			}
+		}
+	}
+}
+
+// Positions must stay aligned with the posting after Advance skips ahead.
+func TestPositionsAfterAdvance(t *testing.T) {
+	pl := &postingsList{
+		docs:     []DocID{2, 5, 9},
+		tfs:      []uint32{2, 1, 3},
+		posStart: []uint32{0, 2, 3},
+		pos:      []uint32{10, 11, 20, 30, 31, 32},
+	}
+	it := &memIter{pl: pl}
+	it.Advance(6)
+	if it.DocID() != 9 || !reflect.DeepEqual(it.Positions(), []uint32{30, 31, 32}) {
+		t.Fatalf("doc %d positions %v", it.DocID(), it.Positions())
+	}
+}

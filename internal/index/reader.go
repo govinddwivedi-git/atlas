@@ -50,6 +50,11 @@ type PostingsIterator interface {
 	// It never moves backwards: if the current DocID is already >= target it
 	// stays where it is.
 	Advance(target DocID) DocID
+	// Positions returns the token positions of the term in the current
+	// document, in non-decreasing order; len(Positions()) == Freq(). The slice
+	// may alias internal storage: it is valid only until the next call that
+	// moves the iterator, and must not be modified.
+	Positions() []uint32
 }
 
 // Reader is the read side of an index. Searching is written against this
