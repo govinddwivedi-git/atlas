@@ -61,12 +61,7 @@ func (m *Mem) Add(doc Document) (DocID, error) {
 		m.lens[f] = append(m.lens[f], n)
 		m.totalLen[f] += uint64(n)
 
-		// Tokens arrive ordered by position, so each term's positions do too.
-		positions := map[string][]uint32{}
-		for _, t := range toks {
-			positions[t.Term] = append(positions[t.Term], t.Pos)
-		}
-		for term, ps := range positions {
+		for term, ps := range groupPositions(toks) {
 			key := TermKey{f, term}
 			pl := m.postings[key]
 			if pl == nil {
@@ -80,6 +75,17 @@ func (m *Mem) Add(doc Document) (DocID, error) {
 		}
 	}
 	return id, nil
+}
+
+// groupPositions collects each term's positions from tokens that arrive
+// ordered by position, so every term's list is non-decreasing too. Its length
+// is the term's frequency in the document.
+func groupPositions(toks []analysis.Token) map[string][]uint32 {
+	positions := make(map[string][]uint32)
+	for _, t := range toks {
+		positions[t.Term] = append(positions[t.Term], t.Pos)
+	}
+	return positions
 }
 
 // NumDocs implements Reader.
