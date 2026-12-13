@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 1 (in-memory index, BM25, evaluation on BEIR SciFact) - final test run pending.
+**Status:** Phase 1 complete (in-memory index, BM25, evaluation on BEIR SciFact). Next: on-disk segments (Phase 2).
 
 ## Requirements
 
@@ -71,3 +71,22 @@ their value there.
 ```
 go run ./cmd/eval -split test -title-boost 0.3 -identifiers=false -camel=true
 ```
+
+### Final result (test split, frozen configuration, one run)
+
+| Split | Queries | NDCG@10 | Recall@100 |
+|---|---|---|---|
+| test | 300 | **0.6924** | **0.9242** |
+| train (for reference, the tuning set) | 809 | 0.7001 | 0.9320 |
+
+Commit `2fd4236`, Go 1.26.0, Windows 11, Intel i5-1135G7 (8 logical CPUs), 7.7 GB RAM.
+Raw report: `results/test_20261213T200149Z.json`; the run is recorded in
+`results/test_ledger.jsonl` (one entry: the test split was used once).
+
+The target for this phase was about 0.65 or higher. Published BM25 numbers for
+SciFact are roughly 0.665 to 0.68 depending on the field setup; this repository
+makes no claim of beating them: the pipeline, tokenizer and field handling
+differ, and the point here is a correct, measured baseline.
+Caveats: 181 documents are judged relevant in both splits, and claims come in
+near-duplicate pairs across splits, so train-tuned settings are a little
+optimistic proxies for an independent test set.

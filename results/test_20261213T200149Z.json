@@ -1,0 +1,1549 @@
+{
+  "meta": {
+    "time_utc": "2026-12-13T20:01:47Z",
+    "go_version": "go1.26.0",
+    "goos": "windows",
+    "goarch": "amd64",
+    "num_cpu": 8,
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "ram_bytes": 8215089152,
+    "git_commit": "2fd4236afd7ebfc337592444a4cc7f6ee18c1728",
+    "git_dirty": false,
+    "dataset_file_sha256": {
+      "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+      "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+      "qrels/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+      "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+    },
+    "dataset_archive_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+    "command_line": [
+      "C:\\Users\\hp\\AppData\\Local\\go-build\\8a\\8a7243d50f8ad5cfe0bbfd3425a98efeaeea09843acd5988f569bef254e5c5e3-d\\eval.exe",
+      "-split",
+      "test",
+      "-title-boost",
+      "0.3",
+      "-identifiers=false",
+      "-camel=true"
+    ]
+  },
+  "runs": [
+    {
+      "config": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "test",
+      "ndcg_at_10": 0.6924365022352026,
+      "recall_at_100": 0.9242222222222222,
+      "num_queries": 300,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 1437.181,
+      "search_total_ms": 142.61,
+      "per_query": [
+        {
+          "query_id": "1",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "3",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "5",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "13",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "36",
+          "ndcg_at_10": 0.2184074368181642,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "42",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "48",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "49",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "50",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "51",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "53",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "54",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "56",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "57",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "70",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "72",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "75",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "94",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "99",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "100",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "113",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "115",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "118",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "124",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "127",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "128",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "129",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "130",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "132",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "133",
+          "ndcg_at_10": 0.3120255505658846,
+          "recall_at_100": 0.8
+        },
+        {
+          "query_id": "137",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "141",
+          "ndcg_at_10": 0.9197207891481877,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "142",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "143",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "146",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "148",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "163",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "171",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "179",
+          "ndcg_at_10": 0.6760236910196464,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "180",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "183",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "185",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "198",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "208",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "212",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "213",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "216",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "217",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "218",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "219",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "230",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "232",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "233",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "236",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "237",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "238",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "239",
+          "ndcg_at_10": 0.2890648263178879,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "248",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "249",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "261",
+          "ndcg_at_10": 0.4556051495874604,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "268",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "269",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "274",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "275",
+          "ndcg_at_10": 0.46927872602275655,
+          "recall_at_100": 0.6666666666666666
+        },
+        {
+          "query_id": "279",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "294",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "295",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "298",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "300",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "303",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "312",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "314",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "324",
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "327",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "338",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "343",
+          "ndcg_at_10": 0.5706417189553201,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "350",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "354",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "362",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "380",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "384",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "385",
+          "ndcg_at_10": 0.5249810332008934,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "386",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "388",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "399",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "410",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "411",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "415",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "421",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "431",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "436",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "437",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "439",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "440",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "443",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "452",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0.5
+        },
+        {
+          "query_id": "475",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "478",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "491",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "501",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "502",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "507",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "508",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "513",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "514",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "516",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "517",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "521",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "525",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "527",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "528",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "532",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "533",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "535",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "536",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "539",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "540",
+          "ndcg_at_10": 0.23719771276929624,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "544",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "549",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "551",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "552",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "554",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "560",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "569",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "575",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "577",
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "578",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "587",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "589",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "593",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "597",
+          "ndcg_at_10": 0.932521091954824,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "598",
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "613",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "619",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0.5
+        },
+        {
+          "query_id": "623",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "628",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "636",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "637",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "641",
+          "ndcg_at_10": 0.6131471927654585,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "644",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "649",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "659",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "660",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "674",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "684",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "690",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "691",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "692",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "693",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "700",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "702",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "715",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "716",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "718",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "721",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "723",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "727",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "728",
+          "ndcg_at_10": 0.4824755593907551,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "729",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "742",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "743",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "744",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "756",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "759",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "768",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "770",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "775",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "781",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "783",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "784",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "785",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "793",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "800",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "805",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "808",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "811",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "814",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "820",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "821",
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "823",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "830",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "831",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "832",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "834",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "837",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "839",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "845",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "847",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "852",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "859",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "870",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "873",
+          "ndcg_at_10": 0.20909052749017543,
+          "recall_at_100": 0.8
+        },
+        {
+          "query_id": "879",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "880",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "882",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "887",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "903",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "904",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "907",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "911",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "913",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "914",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "921",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "922",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "936",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "956",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "957",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "960",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "967",
+          "ndcg_at_10": 0.9197207891481877,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "971",
+          "ndcg_at_10": 0.5883300173403989,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "975",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "982",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "985",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "993",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1012",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1014",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1019",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1020",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1021",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1024",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1029",
+          "ndcg_at_10": 0.7653606369886218,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1041",
+          "ndcg_at_10": 0.2640681225725909,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1049",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1062",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1086",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1088",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1089",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1099",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1100",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1104",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1107",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1110",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1121",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1130",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1132",
+          "ndcg_at_10": 0.23719771276929624,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1137",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1140",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1144",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1146",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1150",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1163",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1175",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1179",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1180",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1185",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1187",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1191",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1194",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1196",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1197",
+          "ndcg_at_10": 0.43067655807339306,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1199",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1200",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1202",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1204",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1207",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1213",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1216",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1221",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1225",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1226",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1232",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1241",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1245",
+          "ndcg_at_10": 0.3010299956639812,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1259",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1262",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1266",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1270",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1271",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1272",
+          "ndcg_at_10": 0.3154648767857287,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1273",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1274",
+          "ndcg_at_10": 0.8710785440003371,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1278",
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1279",
+          "ndcg_at_10": 0.38685280723454163,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1280",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1281",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1282",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1290",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1292",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1298",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1303",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1316",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1319",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1320",
+          "ndcg_at_10": 0.6309297535714574,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1332",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        },
+        {
+          "query_id": "1335",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1336",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1337",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1339",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1344",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1352",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1359",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1362",
+          "ndcg_at_10": 0.5,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1363",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1368",
+          "ndcg_at_10": 0,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1370",
+          "ndcg_at_10": 0.3562071871080222,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1379",
+          "ndcg_at_10": 0.47616270261610366,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1382",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1385",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1389",
+          "ndcg_at_10": 1,
+          "recall_at_100": 1
+        },
+        {
+          "query_id": "1395",
+          "ndcg_at_10": 0,
+          "recall_at_100": 0
+        }
+      ]
+    }
+  ]
+}
