@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# test.tsv deliberately uses CRLF to test line-ending handling
+testdata/mini/qrels/test.tsv -text
