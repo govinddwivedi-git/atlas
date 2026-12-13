@@ -1,29 +1,45 @@
-package main
+// Package runinfo describes where and on what code a measurement ran, so that
+// every number can be traced to a reproducible setup.
+package runinfo
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
-// Meta describes where and on what code a run happened, so every number can be
-// traced to a reproducible setup.
-type Meta struct {
-	Time        string            `json:"time_utc"`
-	GoVersion   string            `json:"go_version"`
-	GOOS        string            `json:"goos"`
-	GOARCH      string            `json:"goarch"`
-	NumCPU      int               `json:"num_cpu"`
-	CPUModel    string            `json:"cpu_model"`
-	RAMBytes    uint64            `json:"ram_bytes"`
-	GitCommit   string            `json:"git_commit"`
-	GitDirty    bool              `json:"git_dirty"` // tracked files differ from the commit
-	DataSHA256  map[string]string `json:"dataset_file_sha256"`
-	ArchiveSHA  string            `json:"dataset_archive_sha256,omitempty"`
-	CommandLine []string          `json:"command_line"`
+// Info is embedded in every result file.
+type Info struct {
+	Time        string   `json:"time_utc"`
+	GoVersion   string   `json:"go_version"`
+	GOOS        string   `json:"goos"`
+	GOARCH      string   `json:"goarch"`
+	NumCPU      int      `json:"num_cpu"`
+	CPUModel    string   `json:"cpu_model"`
+	RAMBytes    uint64   `json:"ram_bytes"`
+	GitCommit   string   `json:"git_commit"`
+	GitDirty    bool     `json:"git_dirty"` // tracked files differ from the commit
+	CommandLine []string `json:"command_line"`
+}
+
+// Collect gathers the information for the current process.
+func Collect() Info {
+	cpu, ram := machineInfo()
+	commit, dirty := gitInfo()
+	return Info{
+		Time: time.Now().UTC().Format(time.RFC3339), GoVersion: runtime.Version(),
+		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, NumCPU: runtime.NumCPU(),
+		CPUModel: cpu, RAMBytes: ram, GitCommit: commit, GitDirty: dirty,
+		CommandLine: os.Args,
+	}
 }
 
 func gitOutput(args ...string) (string, bool) {
@@ -95,4 +111,37 @@ func powershell(script string) string {
 		return ""
 	}
 	return strings.TrimSpace(string(out))
+}
+
+// WriteReport writes v as indented JSON to dir/prefix_<UTC time>.json and
+// returns the path. It never overwrites: if the name is taken (two reports in
+// the same second) a numeric suffix is added, so no result is ever lost.
+func WriteReport(dir, prefix string, v any) (string, error) {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	stamp := time.Now().UTC().Format("20060102T150405Z")
+	for n := 1; ; n++ {
+		name := fmt.Sprintf("%s_%s.json", prefix, stamp)
+		if n > 1 {
+			name = fmt.Sprintf("%s_%s_%d.json", prefix, stamp, n)
+		}
+		path := filepath.Join(dir, name)
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+		if errors.Is(err, os.ErrExist) {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		_, werr := f.Write(b)
+		if cerr := f.Close(); werr == nil {
+			werr = cerr
+		}
+		return path, werr
+	}
 }

@@ -446,3 +446,35 @@ func TestAdvanceToEveryPostingAndNeighbours(t *testing.T) {
 		}
 	}
 }
+
+func TestSizeReportIsConsistent(t *testing.T) {
+	m := memOf(t, randomDocs(rand.New(rand.NewSource(12)), 300, 50))
+	seg, dir := writeAndOpen(t, m)
+	r, err := seg.Sizes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sum int64
+	for name, n := range r.Files {
+		st, _ := os.Stat(filepath.Join(dir, name))
+		if st.Size() != n {
+			t.Errorf("%s: report says %d, file is %d", name, n, st.Size())
+		}
+		sum += n
+	}
+	if sum != r.Total {
+		t.Errorf("Total %d != sum of files %d", r.Total, sum)
+	}
+	meta := seg.Meta()
+	if r.SkipTableBytes != int64(meta.NumBlocks)*20 || r.SkipTableBytes+r.BlockDataBytes != r.Files[filePostings]-12 {
+		t.Errorf("postings.bin split: skip %d + blocks %d vs file %d", r.SkipTableBytes, r.BlockDataBytes, r.Files[filePostings])
+	}
+	if r.Raw.Postings != 8*int64(meta.NumPostings) || r.Raw.Positions != 4*int64(meta.NumPositions) {
+		t.Errorf("raw baseline wrong: %+v", r.Raw)
+	}
+	// Compression must actually help on these parts, or the codec is pointless.
+	if r.Files[filePostings] >= r.Raw.Postings || r.Files[filePositions] >= r.Raw.Positions {
+		t.Errorf("no saving: postings %d vs raw %d, positions %d vs raw %d",
+			r.Files[filePostings], r.Raw.Postings, r.Files[filePositions], r.Raw.Positions)
+	}
+}

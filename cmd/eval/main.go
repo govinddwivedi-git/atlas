@@ -16,7 +16,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +24,7 @@ import (
 	"github.com/govinddwivedi-git/atlas/internal/dataset"
 	"github.com/govinddwivedi-git/atlas/internal/eval"
 	"github.com/govinddwivedi-git/atlas/internal/index"
+	"github.com/govinddwivedi-git/atlas/internal/runinfo"
 	"github.com/govinddwivedi-git/atlas/internal/search"
 )
 
@@ -48,6 +48,13 @@ type Run struct {
 	BuildMS    float64           `json:"index_build_ms"`
 	SearchMS   float64           `json:"search_total_ms"`
 	PerQuery   []eval.QueryScore `json:"per_query,omitempty"`
+}
+
+// Meta is the run information plus what identifies the data that was used.
+type Meta struct {
+	runinfo.Info
+	DataSHA256 map[string]string `json:"dataset_file_sha256"`
+	ArchiveSHA string            `json:"dataset_archive_sha256,omitempty"`
 }
 
 // Report is what a single invocation writes.
@@ -157,14 +164,7 @@ func buildMeta(dataDir string) (Meta, error) {
 		}
 		hashes[filepath.ToSlash(strings.TrimPrefix(f, dataDir+string(filepath.Separator)))] = h
 	}
-	cpu, ram := machineInfo()
-	commit, dirty := gitInfo()
-	m := Meta{
-		Time: time.Now().UTC().Format(time.RFC3339), GoVersion: runtime.Version(),
-		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, NumCPU: runtime.NumCPU(),
-		CPUModel: cpu, RAMBytes: ram, GitCommit: commit, GitDirty: dirty,
-		DataSHA256: hashes, CommandLine: os.Args,
-	}
+	m := Meta{Info: runinfo.Collect(), DataSHA256: hashes}
 	// If the original archive is present next to the data, record its hash too.
 	if h, err := dataset.FileSHA256(filepath.Join(filepath.Dir(dataDir), "downloads", filepath.Base(dataDir)+".zip")); err == nil {
 		m.ArchiveSHA = h
@@ -173,15 +173,8 @@ func buildMeta(dataDir string) (Meta, error) {
 }
 
 func writeReport(outDir, split string, r Report) error {
-	if err := os.MkdirAll(outDir, 0o755); err != nil {
-		return err
-	}
-	name := filepath.Join(outDir, fmt.Sprintf("%s_%s.json", split, time.Now().UTC().Format("20060102T150405Z")))
-	b, err := json.MarshalIndent(r, "", "  ")
+	name, err := runinfo.WriteReport(outDir, split, r)
 	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(name, b, 0o644); err != nil {
 		return err
 	}
 	fmt.Println("wrote", name)

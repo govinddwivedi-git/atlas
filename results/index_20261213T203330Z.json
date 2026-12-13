@@ -1,0 +1,81 @@
+{
+  "time_utc": "2026-12-13T20:33:30Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "ram_bytes": 8215089152,
+  "git_commit": "41f6fd1cf64fbf5d2a8ac2a735d5234b68f265bb",
+  "git_dirty": true,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build3824813511\\b001\\exe\\indexer.exe",
+    "-beir",
+    "data/scifact",
+    "-index",
+    "index/scifact",
+    "-budget",
+    "4194304",
+    "-out",
+    "results"
+  ],
+  "index_dir": "index/scifact",
+  "segment": "seg-000001",
+  "analyzer": {
+    "Identifiers": false,
+    "CamelCase": true
+  },
+  "mem_budget_bytes": 4194304,
+  "build": {
+    "seconds": 1.9319109,
+    "runs": 4,
+    "peak_estimate_bytes": 4195704,
+    "max_doc_estimate_bytes": 22814
+  },
+  "corpus_text_bytes": 7773198,
+  "segment_meta": {
+    "format_version": 1,
+    "num_docs": 5183,
+    "total_len": [
+      54161,
+      808180
+    ],
+    "num_terms": 33458,
+    "num_postings": 560000,
+    "num_positions": 862341,
+    "num_blocks": 35751,
+    "analyzer": {
+      "Identifiers": false,
+      "CamelCase": true
+    }
+  },
+  "sizes": {
+    "files": {
+      "doclens.bin": 41476,
+      "ids.bin": 60324,
+      "positions.bin": 1048201,
+      "postings.bin": 1941782,
+      "seg.meta": 268,
+      "terms.dict": 446054
+    },
+    "total": 3538105,
+    "skip_table_bytes": 715020,
+    "block_data_bytes": 1226750,
+    "raw": {
+      "postings": 4480000,
+      "positions": 3449364,
+      "dict": 1187235,
+      "doclens": 41476,
+      "ids": 60324,
+      "total": 9218399
+    }
+  },
+  "segment_file_sha256": {
+    "doclens.bin": "a4814822dd922b4268311ef5c6570f134d890cffbe908dd360833034e894340b",
+    "ids.bin": "259d0ae23453c435409799f953efa3c71d8fd6c9000a1af4b8c57a8ac953d03a",
+    "positions.bin": "a8cf76c8ae9dac5a9024ddc484ba9f833630770d734e29ed2661773ddae1e489",
+    "postings.bin": "54a8d5922b26b0b0680c0e30322d5e4195ac6963d34275def95bd59da88454f0",
+    "seg.meta": "f1080b8b5f4edd072a8f258ccdf44e43e5e1b3b35f7a44b1a73e2368bbb7e9b3",
+    "terms.dict": "faa97d873d253f246a7aef26b9442f0a074075eadd21705d6f1573f8c0157ceb"
+  }
+}
