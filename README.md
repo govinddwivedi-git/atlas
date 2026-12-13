@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 1 complete (in-memory index, BM25, evaluation on BEIR SciFact). Next: on-disk segments (Phase 2).
+**Status:** Phase 2 complete (on-disk segments, SPIMI builder, compression, crash-safe publish). Phase 1 (in-memory index, BM25, SciFact evaluation) is the baseline. Next: WAND and Block-Max WAND (Phase 3).
 
 ## Requirements
 
@@ -25,8 +25,8 @@ go mod edit -module NEW/PATH
 ## Layout
 
 ```
-cmd/        programs (eval is the first)
-internal/   dataset, analysis, index, search, eval
+cmd/        fetchdata, eval, indexer, bench
+internal/   dataset, analysis, codec, index, search, eval, runinfo
 testdata/   small hand-made fixtures used by tests
 data/       downloaded datasets (git-ignored)
 ```
@@ -90,3 +90,97 @@ differ, and the point here is a correct, measured baseline.
 Caveats: 181 documents are judged relevant in both splits, and claims come in
 near-duplicate pairs across splits, so train-tuned settings are a little
 optimistic proxies for an independent test set.
+
+## Phase 2: on-disk index
+
+An index is a directory with a `MANIFEST` and one or more `seg-N/` segments. A
+segment is six files, each framed `magic | version | kind | payload | CRC32C`:
+`terms.dict` (front-coded term blocks), `postings.bin` (per term a skip table,
+then blocks of up to 128 postings, delta + varint), `positions.bin`, `doclens.bin`,
+`ids.bin` and `seg.meta` (JSON, including the analyzer options the index was
+built with). Segments are memory-mapped (`github.com/edsrzf/mmap-go`).
+
+`cmd/indexer` builds an index with SPIMI: postings accumulate in memory up to a
+budget, spill to sorted run files, and are merged by a k-way heap. The merged
+segment is **byte-identical for every budget**. A segment is written to a
+temporary directory, renamed, and only then added to the manifest (itself
+replaced by write-temp, fsync, rename), so a crash leaves either the old or the
+new index; `RecoverIndex` removes what a crash left behind. This is tested by
+re-running the test binary as a child process that exits at each of 11 points.
+
+All numbers below: Windows 11, Go 1.26.0, Intel i5-1135G7 (8 logical CPUs),
+7.7 GB RAM, SciFact (5,183 docs), analyzer `identifiers=false camel=true`.
+Raw reports are in `results/`.
+
+### Size (`results/index_20261213T203536Z.json`)
+
+| File | On disk | Fixed-width baseline | Ratio |
+|---|---|---|---|
+| terms.dict | 446,054 | 1,187,235 | 2.66x |
+| postings.bin | 1,941,782 | 4,480,000 | 2.31x |
+| positions.bin | 1,048,201 | 3,449,364 | 3.29x |
+| doclens.bin + ids.bin (+ 268 B seg.meta) | 102,068 | 101,800 | 1.00x |
+| **total** | **3,538,105** | **9,218,399** | **2.61x** |
+
+560,000 postings, 862,341 positions, 33,458 terms, 35,751 blocks. The index is 45.5% of the
+raw corpus text (7.77 MB). The "fixed-width baseline" is a layout with 4-byte
+doc IDs/frequencies/positions, which is what the ratio is against, not against
+a general-purpose compressor. **Skip tables are 36.8% of `postings.bin`**
+(715,020 bytes): almost every term has a single block and still pays one.
+
+### Build time against memory budget (`results/bench_build_20261213T204211Z.json`)
+
+`go run ./cmd/bench build`: 5 repetitions per budget, run in rotation. Time includes
+analysis (analysis alone: 1.53 s, median).
+
+| Budget | Runs merged | Median build | Estimated peak | Heap growth (coarse) |
+|---|---|---|---|---|
+| 64 KiB | 991 | 6.44 s (5.15 to 12.6) | 96 KiB | 68 MiB |
+| 1 MiB | 28 | 2.58 s | 1 MiB | 11 MiB |
+| 16 MiB | 1 | 1.99 s | 12 MiB | 39 MiB |
+| 64 MiB | 1 | 1.92 s | 12 MiB | 38 MiB |
+| unlimited | 1 | 1.94 s | 12 MiB | 38 MiB |
+
+The output hash was identical across all 25 builds. The whole corpus fits in 12 MiB of
+estimated postings memory, so budgets of 16 MiB and up never spill; "heap growth" is a
+sampled `HeapAlloc` that includes uncollected garbage, so treat it as a rough
+guide only. At very small budgets the merge, not the budget, sets memory use: each
+open run file has a 64 KiB read buffer, which explains the 68 MiB at 991 runs.
+There is no multi-pass merge yet (a build with a tiny budget over a large corpus
+would also hold thousands of files open).
+
+### Query latency, memory vs. mmap'd segment (`results/bench_query_20261213T204349Z.json`)
+
+`go run ./cmd/bench query`: the 809 SciFact **train** queries, top 100, exhaustive
+scoring, single thread, 5 alternating passes after a discarded warm-up each
+(4,035,536 postings scored per pass). Per-query timing uses the Windows
+performance counter (100 ns resolution): Go's own clock steps by ~0.5 ms here.
+
+| | mean | p50 | p95 | p99 | max |
+|---|---|---|---|---|---|
+| in-memory | 524 µs | 449 µs | 1,122 µs | 1,703 µs | 21,890 µs |
+| on-disk (mmap) | 596 µs | 533 µs | 1,243 µs | 1,655 µs | 3,632 µs |
+
+**Warm cache only.** Opening a segment verifies every CRC, which reads all of its
+files, so they are resident in the OS cache; a cold-cache run was not measured. The
+single 21.9 ms in-memory maximum is a one-off outlier, not a property of the
+index. The two paths return identical hits and bit-identical scores in every pass.
+The on-disk path is about 14% slower on the mean and 19% at the median here (the
+p99 values are within noise of each other); the gap is plausibly block decoding, but I did not profile it; this is an exhaustive scorer, so it says nothing yet about the pruned
+algorithms of Phase 3.
+
+Equality of the disk and memory paths is also a test: `internal/search` compares
+`Exhaustive` on both for random multi-block corpora and for all 809 train queries.
+`go run ./cmd/eval -index index/scifact -split train -title-boost 0.3` evaluates the
+on-disk index and reproduces NDCG@10 0.7001 / Recall@100 0.9320 (train) with
+per-query scores identical to the in-memory run.
+
+### Reproduce
+
+```
+go run ./cmd/fetchdata scifact
+go run ./cmd/indexer -beir data/scifact -index index/scifact -budget 4194304 -replace
+go run ./cmd/bench build
+go run ./cmd/bench query
+go test -race ./...
+```
