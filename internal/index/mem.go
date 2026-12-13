@@ -1,0 +1,146 @@
+package index
+
+import (
+	"fmt"
+	"sort"
+
+	"github.com/govinddwivedi-git/atlas/internal/analysis"
+)
+
+// Document is analyzed text ready to be indexed.
+type Document struct {
+	ExtID string
+	Title []analysis.Token
+	Body  []analysis.Token
+}
+
+// Mem is an in-memory inverted index. It is built by Add and is read-only
+// afterwards; it is not safe to call Add concurrently with reads.
+type Mem struct {
+	extIDs   []string
+	byExtID  map[string]DocID
+	lens     [NumFields][]uint32
+	totalLen [NumFields]uint64
+	postings map[TermKey]*postingsList
+}
+
+type postingsList struct {
+	docs []DocID
+	tfs  []uint32
+}
+
+// NewMem returns an empty index.
+func NewMem() *Mem {
+	return &Mem{
+		byExtID:  map[string]DocID{},
+		postings: map[TermKey]*postingsList{},
+	}
+}
+
+var _ Reader = (*Mem)(nil)
+
+// Add indexes one document and returns its DocID. External IDs must be
+// unique: they are the tie-break for equal scores, so duplicates would make
+// ranking ambiguous.
+func (m *Mem) Add(doc Document) (DocID, error) {
+	if _, dup := m.byExtID[doc.ExtID]; dup {
+		return 0, fmt.Errorf("duplicate external id %q", doc.ExtID)
+	}
+	id := DocID(len(m.extIDs))
+	m.extIDs = append(m.extIDs, doc.ExtID)
+	m.byExtID[doc.ExtID] = id
+
+	for field, toks := range [NumFields][]analysis.Token{FieldTitle: doc.Title, FieldBody: doc.Body} {
+		f := uint8(field)
+		n := uint32(analysis.Length(toks))
+		m.lens[f] = append(m.lens[f], n)
+		m.totalLen[f] += uint64(n)
+
+		tf := map[string]uint32{}
+		for _, t := range toks {
+			tf[t.Term]++
+		}
+		for term, freq := range tf {
+			key := TermKey{f, term}
+			pl := m.postings[key]
+			if pl == nil {
+				pl = &postingsList{}
+				m.postings[key] = pl
+			}
+			pl.docs = append(pl.docs, id) // ids only grow, so the list stays sorted
+			pl.tfs = append(pl.tfs, freq)
+		}
+	}
+	return id, nil
+}
+
+// NumDocs implements Reader.
+func (m *Mem) NumDocs() int { return len(m.extIDs) }
+
+// TotalLen implements Reader.
+func (m *Mem) TotalLen(field uint8) uint64 { return m.totalLen[field] }
+
+// DocLen implements Reader.
+func (m *Mem) DocLen(field uint8, d DocID) uint32 { return m.lens[field][d] }
+
+// ExternalID implements Reader.
+func (m *Mem) ExternalID(d DocID) string { return m.extIDs[d] }
+
+// DF implements Reader.
+func (m *Mem) DF(key TermKey) int {
+	if pl := m.postings[key]; pl != nil {
+		return len(pl.docs)
+	}
+	return 0
+}
+
+// Postings implements Reader.
+func (m *Mem) Postings(key TermKey) PostingsIterator {
+	pl := m.postings[key]
+	if pl == nil {
+		pl = &postingsList{}
+	}
+	return &memIter{pl: pl}
+}
+
+// Terms returns every key in (field, term) order. Used by tests and, later,
+// by the segment writer.
+func (m *Mem) Terms() []TermKey {
+	keys := make([]TermKey, 0, len(m.postings))
+	for k := range m.postings {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i].Less(keys[j]) })
+	return keys
+}
+
+type memIter struct {
+	pl *postingsList
+	i  int
+}
+
+func (it *memIter) DocID() DocID {
+	if it.i >= len(it.pl.docs) {
+		return NoMoreDocs
+	}
+	return it.pl.docs[it.i]
+}
+
+func (it *memIter) Freq() uint32 { return it.pl.tfs[it.i] }
+
+func (it *memIter) Next() DocID {
+	if it.i < len(it.pl.docs) {
+		it.i++
+	}
+	return it.DocID()
+}
+
+func (it *memIter) Advance(target DocID) DocID {
+	if it.i >= len(it.pl.docs) || it.pl.docs[it.i] >= target {
+		return it.DocID()
+	}
+	// First index in docs[i+1:] holding a doc >= target (binary search).
+	rest := it.pl.docs[it.i+1:]
+	it.i += 1 + sort.Search(len(rest), func(j int) bool { return rest[j] >= target })
+	return it.DocID()
+}
