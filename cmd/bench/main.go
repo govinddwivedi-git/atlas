@@ -289,6 +289,8 @@ type QueryReport struct {
 	Queries        int              `json:"queries"`
 	TopK           int              `json:"top_k"`
 	Passes         int              `json:"passes_per_index"`
+	Clock          string           `json:"per_query_clock"`
+	ClockResNS     int64            `json:"per_query_clock_resolution_ns"`
 	Memory         Latency          `json:"memory"`
 	Disk           Latency          `json:"disk_mmap"`
 	MemoryPassSecs []float64        `json:"memory_pass_seconds"`
@@ -351,10 +353,10 @@ func queryCmd(args []string) error {
 		h := sha256.New()
 		start := time.Now()
 		for _, q := range queries {
-			t0 := time.Now()
+			t0 := nowNS()
 			keys := search.QueryKeys(an, q.Text)
 			res := search.Exhaustive(r, search.CollectStats(r, keys), search.DefaultParams, keys, k)
-			lat = append(lat, float64(time.Since(t0).Nanoseconds())/1e3)
+			lat = append(lat, float64(nowNS()-t0)/1e3)
 			scored += res.Counters.PostingsScored
 			for _, hit := range res.Hits {
 				fmt.Fprintf(h, "%s:%x,", hit.ExtID, hit.Score)
@@ -374,7 +376,7 @@ func queryCmd(args []string) error {
 	rep := QueryReport{
 		Info: runinfo.Collect(), Dataset: *beir, IndexDir: filepath.ToSlash(*idx), Segment: m.Segments[0],
 		Analyzer: *opts, Split: "train", Queries: len(queries), TopK: k, Passes: *passes,
-		ResultsMatch: fpMem == fpDisk, PostingsScored: scoredDisk,
+		ResultsMatch: fpMem == fpDisk, PostingsScored: scoredDisk, Clock: clockName, ClockResNS: clockResolutionNS(),
 		Note: "Single thread, one process. Warm cache only: opening the segment verified every CRC, which read every file, " +
 			"so its pages are resident in the OS cache, and a discarded warm-up pass ran first. " +
 			"A cold-cache run is not measured. Both paths use the same exhaustive scorer; the difference is the postings source " +
@@ -396,6 +398,7 @@ func queryCmd(args []string) error {
 	rep.Memory, rep.Disk = summarize(memLat), summarize(diskLat)
 
 	fmt.Printf("%d train queries, top %d, %d passes each, warm cache | %s | %s\n", len(queries), k, *passes, rep.GoVersion, rep.CPUModel)
+	fmt.Printf("per-query clock: %s, resolution %d ns\n", rep.Clock, rep.ClockResNS)
 	fmt.Printf("%-12s %9s %9s %9s %9s %9s\n", "", "mean µs", "p50 µs", "p95 µs", "p99 µs", "max µs")
 	for _, r := range []struct {
 		n string

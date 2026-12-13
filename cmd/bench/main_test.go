@@ -92,3 +92,19 @@ func TestQueryOnMiniDataset(t *testing.T) {
 		t.Fatalf("reports: %v", files)
 	}
 }
+
+// The per-query clock must be fine enough to time a query: far below the
+// ~0.5 ms step of Go's default clock on Windows.
+func TestPerQueryClockIsFineAndMonotonic(t *testing.T) {
+	if res := clockResolutionNS(); res <= 0 || res > 50_000 {
+		t.Fatalf("clock resolution %d ns", res)
+	}
+	prev := nowNS()
+	for i := 0; i < 10000; i++ {
+		n := nowNS()
+		if n < prev {
+			t.Fatalf("clock went backwards: %d -> %d", prev, n)
+		}
+		prev = n
+	}
+}
