@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "time_utc": "2026-12-13T19:59:59Z",
+    "go_version": "go1.26.0",
+    "goos": "windows",
+    "goarch": "amd64",
+    "num_cpu": 8,
+    "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "ram_bytes": 8215089152,
+    "git_commit": "aa40792c1a925ac6b633b0f4066b4cea3a913071",
+    "git_dirty": false,
+    "dataset_file_sha256": {
+      "corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+      "qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+      "qrels/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+      "queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313"
+    },
+    "dataset_archive_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+    "command_line": [
+      "C:\\Users\\hp\\AppData\\Local\\go-build\\8a\\8a7243d50f8ad5cfe0bbfd3425a98efeaeea09843acd5988f569bef254e5c5e3-d\\eval.exe",
+      "-split",
+      "train",
+      "-identifiers",
+      "false",
+      "-camel",
+      "true",
+      "-title-boost",
+      "0.3",
+      "-k1",
+      "0.6,0.9,1.2,1.5,2.0",
+      "-b",
+      "0.4,0.6,0.75,0.9"
+    ]
+  },
+  "runs": [
+    {
+      "config": {
+        "k1": 0.6,
+        "b": 0.4,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7014118841801312,
+      "recall_at_100": 0.93011948908117,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 535.011
+    },
+    {
+      "config": {
+        "k1": 0.6,
+        "b": 0.6,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6998646182970834,
+      "recall_at_100": 0.9295014421096002,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 591.071
+    },
+    {
+      "config": {
+        "k1": 0.6,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7000775032094887,
+      "recall_at_100": 0.9282653481664606,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 632.205
+    },
+    {
+      "config": {
+        "k1": 0.6,
+        "b": 0.9,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6986450663467945,
+      "recall_at_100": 0.9288833951380304,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 478.899
+    },
+    {
+      "config": {
+        "k1": 0.9,
+        "b": 0.4,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.700489202339653,
+      "recall_at_100": 0.9307375360527399,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 472.081
+    },
+    {
+      "config": {
+        "k1": 0.9,
+        "b": 0.6,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6997188535124356,
+      "recall_at_100": 0.9313555830243098,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 452.615
+    },
+    {
+      "config": {
+        "k1": 0.9,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7006263470088576,
+      "recall_at_100": 0.9307375360527399,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 443.786
+    },
+    {
+      "config": {
+        "k1": 0.9,
+        "b": 0.9,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7007142512534476,
+      "recall_at_100": 0.9307375360527399,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 427.859
+    },
+    {
+      "config": {
+        "k1": 1.2,
+        "b": 0.4,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6974623724601289,
+      "recall_at_100": 0.9295014421096002,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 419.13
+    },
+    {
+      "config": {
+        "k1": 1.2,
+        "b": 0.6,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7010578722699531,
+      "recall_at_100": 0.9313555830243098,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 419.71
+    },
+    {
+      "config": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.7001481409238653,
+      "recall_at_100": 0.9319736299958796,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 418.99
+    },
+    {
+      "config": {
+        "k1": 1.2,
+        "b": 0.9,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6984891116068048,
+      "recall_at_100": 0.9319736299958796,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 394.526
+    },
+    {
+      "config": {
+        "k1": 1.5,
+        "b": 0.4,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6973009084475299,
+      "recall_at_100": 0.9270292542233208,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 574.925
+    },
+    {
+      "config": {
+        "k1": 1.5,
+        "b": 0.6,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6986175884531083,
+      "recall_at_100": 0.9307375360527399,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 442.315
+    },
+    {
+      "config": {
+        "k1": 1.5,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6987304597732137,
+      "recall_at_100": 0.9319736299958796,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 498.074
+    },
+    {
+      "config": {
+        "k1": 1.5,
+        "b": 0.9,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6963613475152568,
+      "recall_at_100": 0.9319736299958796,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 511.743
+    },
+    {
+      "config": {
+        "k1": 2,
+        "b": 0.4,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6941008239061662,
+      "recall_at_100": 0.9239390193654716,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 661.521
+    },
+    {
+      "config": {
+        "k1": 2,
+        "b": 0.6,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.691845941062504,
+      "recall_at_100": 0.9270292542233208,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 659.367
+    },
+    {
+      "config": {
+        "k1": 2,
+        "b": 0.75,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6948746195616152,
+      "recall_at_100": 0.9282653481664606,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 504.727
+    },
+    {
+      "config": {
+        "k1": 2,
+        "b": 0.9,
+        "title_boost": 0.3,
+        "identifiers": false,
+        "camel_case": true
+      },
+      "split": "train",
+      "ndcg_at_10": 0.6917062553924849,
+      "recall_at_100": 0.9295014421096002,
+      "num_queries": 809,
+      "skipped_no_judgments": 0,
+      "index_build_ms": 2063.932,
+      "search_total_ms": 574.106
+    }
+  ]
+}
