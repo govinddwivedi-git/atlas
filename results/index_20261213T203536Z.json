@@ -1,21 +1,22 @@
 {
-  "time_utc": "2026-12-13T20:33:30Z",
+  "time_utc": "2026-12-13T20:35:36Z",
   "go_version": "go1.26.0",
   "goos": "windows",
   "goarch": "amd64",
   "num_cpu": 8,
   "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
   "ram_bytes": 8215089152,
-  "git_commit": "41f6fd1cf64fbf5d2a8ac2a735d5234b68f265bb",
+  "git_commit": "734f7e875df22c319c5ce0bc71b60f19ea818f1c",
   "git_dirty": true,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build3824813511\\b001\\exe\\indexer.exe",
+    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1919481835\\b001\\exe\\indexer.exe",
     "-beir",
     "data/scifact",
     "-index",
     "index/scifact",
     "-budget",
     "4194304",
+    "-replace",
     "-out",
     "results"
   ],
@@ -27,7 +28,7 @@
   },
   "mem_budget_bytes": 4194304,
   "build": {
-    "seconds": 1.9319109,
+    "seconds": 2.0085318,
     "runs": 4,
     "peak_estimate_bytes": 4195704,
     "max_doc_estimate_bytes": 22814
