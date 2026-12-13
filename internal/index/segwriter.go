@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/govinddwivedi-git/atlas/internal/analysis"
 	"github.com/govinddwivedi-git/atlas/internal/codec"
 )
 
@@ -55,6 +56,10 @@ type SegmentMeta struct {
 	NumPostings   uint64            `json:"num_postings"`
 	NumPositions  uint64            `json:"num_positions"`
 	NumBlocks     uint64            `json:"num_blocks"`
+	// Analyzer records how the text was analyzed. Queries must use the same
+	// options or their terms will not match the indexed ones. Nil when the
+	// writer was not told (for example in tests that feed tokens directly).
+	Analyzer *analysis.Options `json:"analyzer,omitempty"`
 }
 
 // frameFile writes one framed file with buffering and an fsync on close.

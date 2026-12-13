@@ -25,8 +25,9 @@ import (
 // doc-ID ranges; merging one term across runs is therefore concatenation in run
 // order, and the heap only has to order the terms.
 type Builder struct {
-	budget  int64
-	runsDir string
+	budget   int64
+	runsDir  string
+	analyzer *analysis.Options
 
 	mem      map[TermKey]*runPostings
 	memBytes int64
@@ -47,6 +48,9 @@ type BuilderOptions struct {
 	MemBudget int64
 	// TempDir is where run files go; empty means the system temp directory.
 	TempDir string
+	// Analyzer, if set, is recorded in the segment so readers can build the
+	// matching query analyzer.
+	Analyzer *analysis.Options
 }
 
 // BuildStats describe a finished build.
@@ -69,15 +73,21 @@ const (
 
 // NewBuilder creates a builder. Call Finish or Abort when done.
 func NewBuilder(opts BuilderOptions) (*Builder, error) {
+	if opts.TempDir != "" {
+		if err := os.MkdirAll(opts.TempDir, 0o755); err != nil {
+			return nil, err
+		}
+	}
 	dir, err := os.MkdirTemp(opts.TempDir, "atlas-spimi-*")
 	if err != nil {
 		return nil, err
 	}
 	return &Builder{
-		budget:  opts.MemBudget,
-		runsDir: dir,
-		mem:     map[TermKey]*runPostings{},
-		byExtID: map[string]struct{}{},
+		budget:   opts.MemBudget,
+		runsDir:  dir,
+		analyzer: opts.Analyzer,
+		mem:      map[TermKey]*runPostings{},
+		byExtID:  map[string]struct{}{},
 	}, nil
 }
 
@@ -157,6 +167,7 @@ func (b *Builder) Finish(dir string) (BuildStats, error) {
 	if err != nil {
 		return BuildStats{}, err
 	}
+	w.meta.Analyzer = b.analyzer
 	if err := b.merge(w); err != nil {
 		w.abort()
 		os.RemoveAll(dir)

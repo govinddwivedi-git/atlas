@@ -3,6 +3,7 @@ package index
 import (
 	"bytes"
 	"fmt"
+	"github.com/govinddwivedi-git/atlas/internal/analysis"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -225,4 +226,45 @@ func FuzzRunReader(f *testing.F) {
 			}
 		}
 	})
+}
+
+// The analyzer options given to the builder are stored in seg.meta and come
+// back from the opened segment; every other file is unaffected.
+func TestSPIMIRecordsAnalyzerOptions(t *testing.T) {
+	docs := randomDocs(rand.New(rand.NewSource(8)), 40, 20)
+	opts := analysis.Options{Identifiers: true, CamelCase: false}
+	b, err := NewBuilder(BuilderOptions{MemBudget: 500, TempDir: t.TempDir(), Analyzer: &opts})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range docs {
+		b.Add(d)
+	}
+	dir := filepath.Join(t.TempDir(), "seg")
+	if _, err := b.Finish(dir); err != nil {
+		t.Fatal(err)
+	}
+	seg, err := OpenSegment(dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer seg.Close()
+	if got := seg.Meta().Analyzer; got == nil || *got != opts {
+		t.Fatalf("Meta().Analyzer = %+v, want %+v", got, opts)
+	}
+
+	oracle := filepath.Join(t.TempDir(), "oracle")
+	if err := WriteSegment(oracle, memOf(t, docs)); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range segmentFiles {
+		if name == fileMeta {
+			continue
+		}
+		want, _ := os.ReadFile(filepath.Join(oracle, name))
+		got, _ := os.ReadFile(filepath.Join(dir, name))
+		if !bytes.Equal(want, got) {
+			t.Errorf("%s differs once an analyzer is recorded", name)
+		}
+	}
 }
