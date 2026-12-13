@@ -106,7 +106,11 @@ func writeFramed(path string, kind codec.Kind, payload []byte) error {
 		ff.Close()
 		return err
 	}
-	return ff.Close()
+	if err := ff.Close(); err != nil {
+		return err
+	}
+	crashHook("segfile:" + filepath.Base(path))
+	return nil
 }
 
 // segmentWriter builds a segment. Terms must be added in strictly increasing
@@ -241,9 +245,11 @@ func (w *segmentWriter) finish() error {
 		w.positions.Close()
 		return err
 	}
+	crashHook("segfile:" + filePostings)
 	if err := w.positions.Close(); err != nil {
 		return err
 	}
+	crashHook("segfile:" + filePositions)
 	dict, err := w.dict.finish()
 	if err != nil {
 		return err
