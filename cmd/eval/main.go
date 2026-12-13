@@ -3,6 +3,7 @@
 //
 //	go run ./cmd/eval -split train -title-boost 0,1,2,3        # tuning grid
 //	go run ./cmd/eval -split test                              # one frozen config
+//	go run ./cmd/eval -index index/scifact                     # query an on-disk index
 //
 // Rules enforced here, not left to discipline:
 //   - The test split runs exactly one configuration. A grid is refused, so
@@ -55,6 +56,12 @@ type Meta struct {
 	runinfo.Info
 	DataSHA256 map[string]string `json:"dataset_file_sha256"`
 	ArchiveSHA string            `json:"dataset_archive_sha256,omitempty"`
+
+	// Set when the queries ran against an on-disk index instead of one built in
+	// memory: which index, and the hash of every segment file it read.
+	IndexDir        string            `json:"index_dir,omitempty"`
+	IndexSegment    string            `json:"index_segment,omitempty"`
+	IndexFileSHA256 map[string]string `json:"index_file_sha256,omitempty"`
 }
 
 // Report is what a single invocation writes.
@@ -72,18 +79,47 @@ func main() {
 	idents := flag.String("identifiers", "true", "emit full identifier tokens; true,false allowed on train")
 	camels := flag.String("camel", "true", "split camelCase; true,false allowed on train")
 	outDir := flag.String("out", "results", "directory for result files")
+	indexDir := flag.String("index", "", "query this on-disk index (built by cmd/indexer) instead of building one in memory")
 	flag.Parse()
 
-	if err := run(*dataDir, *split, *k1s, *bs, *boosts, *idents, *camels, *outDir); err != nil {
+	if *indexDir != "" {
+		// The analyzer is fixed by the index; a flag that disagrees with it
+		// would silently evaluate something else.
+		var bad []string
+		flag.Visit(func(f *flag.Flag) {
+			if f.Name == "identifiers" || f.Name == "camel" {
+				bad = append(bad, "-"+f.Name)
+			}
+		})
+		if len(bad) > 0 {
+			fmt.Fprintf(os.Stderr, "error: %s cannot be combined with -index: the analyzer comes from the index\n", strings.Join(bad, ", "))
+			os.Exit(2)
+		}
+	}
+	if err := run(*dataDir, *split, *k1s, *bs, *boosts, *idents, *camels, *indexDir, *outDir); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 }
 
-func run(dataDir, split, k1s, bs, boosts, idents, camels, outDir string) error {
+func run(dataDir, split, k1s, bs, boosts, idents, camels, indexDir, outDir string) error {
 	configs, err := parseConfigs(k1s, bs, boosts, idents, camels)
 	if err != nil {
 		return err
+	}
+	var seg *index.Segment
+	var segName string
+	if indexDir != "" {
+		if seg, segName, err = openOnlySegment(indexDir); err != nil {
+			return err
+		}
+		defer seg.Close()
+		an := seg.Meta().Analyzer
+		if an == nil {
+			return fmt.Errorf("%s: segment does not record its analyzer options; rebuild it with the current cmd/indexer", indexDir)
+		}
+		// The index decides the analyzer; the grid collapses over it.
+		configs = dedupe(configs, func(c Config) Config { c.Identifiers, c.CamelCase = an.Identifiers, an.CamelCase; return c })
 	}
 	if split == "test" && len(configs) != 1 {
 		return fmt.Errorf("the test split runs exactly one configuration (got %d); tuning on test is not allowed", len(configs))
@@ -101,21 +137,33 @@ func run(dataDir, split, k1s, bs, boosts, idents, camels, outDir string) error {
 	if err != nil {
 		return err
 	}
+	if seg != nil {
+		if n := seg.Meta().NumDocs; n != len(ds.Docs) {
+			return fmt.Errorf("%s holds %d documents but %s has %d: the index was built from different data", indexDir, n, dataDir, len(ds.Docs))
+		}
+		if err := addIndexMeta(&meta, indexDir, segName); err != nil {
+			return err
+		}
+	}
 	fmt.Printf("dataset %s: %d docs, %d %s queries | %s | %s\n", dataDir, len(ds.Docs), len(queries), split, meta.GoVersion, meta.CPUModel)
 
 	report := Report{Meta: meta}
-	var built *index.Mem
+	var built index.Reader
 	var builtFor analysis.Options
 	var buildMS float64
 	fmt.Printf("%-6s %-5s %-6s %-6s %-6s | %-8s %-10s\n", "k1", "b", "boost", "ident", "camel", "NDCG@10", "Recall@100")
 	for _, c := range configs {
 		opts := analysis.Options{Identifiers: c.Identifiers, CamelCase: c.CamelCase}
 		an := analysis.New(opts)
-		if built == nil || builtFor != opts { // k1/b/boost are query-time; reuse the index
+		if seg != nil {
+			built = seg
+		} else if built == nil || builtFor != opts { // k1/b/boost are query-time; reuse the index
 			start := time.Now()
-			if built, err = buildIndex(ds, an); err != nil {
+			m, err := buildIndex(ds, an)
+			if err != nil {
 				return err
 			}
+			built = m
 			builtFor, buildMS = opts, ms(time.Since(start))
 		}
 		params := search.Params{K1: c.K1, B: c.B, TitleBoost: c.TitleBoost}
@@ -139,6 +187,54 @@ func run(dataDir, split, k1s, bs, boosts, idents, camels, outDir string) error {
 		fmt.Printf("%-6g %-5g %-6g %-6t %-6t | %-8.4f %-10.4f\n", c.K1, c.B, c.TitleBoost, c.Identifiers, c.CamelCase, r.NDCG10, r.Recall100)
 	}
 	return writeReport(outDir, split, report)
+}
+
+// openOnlySegment opens the single segment of an index. Phase 2 indexes have
+// exactly one; more is refused rather than silently reading part of the data.
+func openOnlySegment(indexDir string) (*index.Segment, string, error) {
+	m, err := index.RecoverIndex(indexDir)
+	if err != nil {
+		return nil, "", err
+	}
+	if len(m.Segments) != 1 {
+		return nil, "", fmt.Errorf("%s has %d segments; evaluation reads exactly one", indexDir, len(m.Segments))
+	}
+	seg, err := index.OpenSegment(filepath.Join(indexDir, m.Segments[0]), true)
+	if err != nil {
+		return nil, "", err
+	}
+	return seg, m.Segments[0], nil
+}
+
+func addIndexMeta(m *Meta, indexDir, segName string) error {
+	dir := filepath.Join(indexDir, segName)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	m.IndexDir, m.IndexSegment, m.IndexFileSHA256 = filepath.ToSlash(indexDir), segName, map[string]string{}
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		if m.IndexFileSHA256[e.Name()], err = dataset.FileSHA256(filepath.Join(dir, e.Name())); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// dedupe maps every config and drops repeats, keeping first-seen order.
+func dedupe(cs []Config, f func(Config) Config) []Config {
+	seen := map[Config]bool{}
+	var out []Config
+	for _, c := range cs {
+		if c = f(c); !seen[c] {
+			seen[c] = true
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func buildIndex(ds *dataset.Dataset, an *analysis.Analyzer) (*index.Mem, error) {
