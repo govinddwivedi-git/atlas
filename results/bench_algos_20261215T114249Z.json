@@ -1,0 +1,331 @@
+{
+  "time_utc": "2026-12-15T11:35:54Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "d97e66bd4aa4159ef0643895c666849f81fa67bf",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\go-build\\5b\\5b67605791d507935c659c44e70182c7180661509c241ae23367bfd82268cff3-d\\bench.exe",
+    "algos",
+    "-beir",
+    "data/scifact",
+    "-index",
+    "index/scifact",
+    "-passes",
+    "5"
+  ],
+  "passes_per_algorithm": 5,
+  "per_query_clock": "QueryPerformanceCounter",
+  "per_query_clock_resolution_ns": 100,
+  "bm25_params": "{K1:1.2 B:0.75 TitleBoost:0.3}",
+  "all_algorithms_returned_identical_hits": true,
+  "synthetic_seed": 20261215,
+  "sets": [
+    {
+      "name": "scifact-train",
+      "description": "SciFact train queries (real claims, 5,183 abstracts), on-disk segment",
+      "k": 10,
+      "queries": 809,
+      "docs": 5183,
+      "rows": [
+        {
+          "algorithm": "exhaustive",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 476.91658838071834,
+            "p50_us": 419.3,
+            "p95_us": 1029.8,
+            "p99_us": 1436.7,
+            "max_us": 8256.2
+          },
+          "postings_scored_per_query": 4988.301606922126,
+          "docs_scored_per_query": 2749.2373300370828,
+          "blocks_decoded_per_query": 50.93572311495674,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        },
+        {
+          "algorithm": "wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 637.1012855377005,
+            "p50_us": 516.9,
+            "p95_us": 1581.5,
+            "p99_us": 2379.9,
+            "max_us": 4861.2
+          },
+          "postings_scored_per_query": 857.7194066749073,
+          "docs_scored_per_query": 254.81458590852904,
+          "blocks_decoded_per_query": 50.73423980222497,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        },
+        {
+          "algorithm": "block-max-wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 848.3932756489503,
+            "p50_us": 666.8,
+            "p95_us": 2186.4,
+            "p99_us": 3463.3,
+            "max_us": 6140.4
+          },
+          "postings_scored_per_query": 810.53152039555,
+          "docs_scored_per_query": 239.56736711990112,
+          "blocks_decoded_per_query": 50.63288009888752,
+          "block_max_skips_per_query": 118.75278121137207,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        }
+      ]
+    },
+    {
+      "name": "scifact-train",
+      "description": "SciFact train queries (real claims, 5,183 abstracts), on-disk segment",
+      "k": 100,
+      "queries": 809,
+      "docs": 5183,
+      "rows": [
+        {
+          "algorithm": "exhaustive",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 532.1856613102593,
+            "p50_us": 471.3,
+            "p95_us": 1127,
+            "p99_us": 1562.9,
+            "max_us": 2425.3
+          },
+          "postings_scored_per_query": 4988.301606922126,
+          "docs_scored_per_query": 2749.2373300370828,
+          "blocks_decoded_per_query": 50.93572311495674,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 99.9097651421508
+        },
+        {
+          "algorithm": "wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 842.0775772558745,
+            "p50_us": 720,
+            "p95_us": 1904.5,
+            "p99_us": 2643.2,
+            "max_us": 4285.7
+          },
+          "postings_scored_per_query": 2462.875154511743,
+          "docs_scored_per_query": 975.6501854140914,
+          "blocks_decoded_per_query": 50.91347342398022,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 99.9097651421508
+        },
+        {
+          "algorithm": "block-max-wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 1007.1786155747839,
+            "p50_us": 837.4,
+            "p95_us": 2384.4,
+            "p99_us": 3260,
+            "max_us": 9794.8
+          },
+          "postings_scored_per_query": 2381.733003708282,
+          "docs_scored_per_query": 936.8986402966625,
+          "blocks_decoded_per_query": 50.88998763906057,
+          "block_max_skips_per_query": 84.29419035846725,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 99.9097651421508
+        }
+      ]
+    },
+    {
+      "name": "scifact-train-phrase",
+      "description": "the same queries with their first two words quoted as a phrase (809 of them have two words); phrase = filter",
+      "k": 10,
+      "queries": 809,
+      "docs": 5183,
+      "rows": [
+        {
+          "algorithm": "exhaustive",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 440.5831149567368,
+            "p50_us": 395.1,
+            "p95_us": 933,
+            "p99_us": 1293.7,
+            "max_us": 1937
+          },
+          "postings_scored_per_query": 294.8838071693449,
+          "docs_scored_per_query": 128.58961681087763,
+          "blocks_decoded_per_query": 50.93572311495674,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 2620.6477132262053,
+          "avg_hits_per_query": 4.173053152039555
+        },
+        {
+          "algorithm": "wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 785.4918417799742,
+            "p50_us": 676.3,
+            "p95_us": 1758.1,
+            "p99_us": 2639.4,
+            "max_us": 5906
+          },
+          "postings_scored_per_query": 126.7663782447466,
+          "docs_scored_per_query": 35.297898640296665,
+          "blocks_decoded_per_query": 50.90852904820766,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 2018.053152039555,
+          "avg_hits_per_query": 4.173053152039555
+        },
+        {
+          "algorithm": "block-max-wand",
+          "latency": {
+            "queries": 4045,
+            "mean_us": 831.0680593325096,
+            "p50_us": 695.1,
+            "p95_us": 1920.4,
+            "p99_us": 3277.1,
+            "max_us": 7166.3
+          },
+          "postings_scored_per_query": 122.31273176761434,
+          "docs_scored_per_query": 33.77626699629172,
+          "blocks_decoded_per_query": 50.88998763906057,
+          "block_max_skips_per_query": 35.99134734239802,
+          "filter_rejected_per_query": 2012.0593325092707,
+          "avg_hits_per_query": 4.173053152039555
+        }
+      ]
+    },
+    {
+      "name": "synthetic-zipf",
+      "description": "SYNTHETIC: 200000 generated documents, Zipf(1.07) over 50,000 words, 2 to 6 query words drawn from the same distribution; not a real corpus",
+      "k": 10,
+      "queries": 1000,
+      "docs": 200000,
+      "rows": [
+        {
+          "algorithm": "exhaustive",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 16027.728999999967,
+            "p50_us": 16831.7,
+            "p95_us": 27003.2,
+            "p99_us": 32250.8,
+            "max_us": 69728.4
+          },
+          "postings_scored_per_query": 344134.611,
+          "docs_scored_per_query": 166562.366,
+          "blocks_decoded_per_query": 2692.487,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        },
+        {
+          "algorithm": "wand",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 4932.602039999999,
+            "p50_us": 3366.8,
+            "p95_us": 14346.3,
+            "p99_us": 27557,
+            "max_us": 72381.2
+          },
+          "postings_scored_per_query": 13124.537,
+          "docs_scored_per_query": 4056.071,
+          "blocks_decoded_per_query": 1835.992,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        },
+        {
+          "algorithm": "block-max-wand",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 6581.820559999988,
+            "p50_us": 3957.8,
+            "p95_us": 21245.5,
+            "p99_us": 41609.9,
+            "max_us": 79122
+          },
+          "postings_scored_per_query": 9607.77,
+          "docs_scored_per_query": 2953.31,
+          "blocks_decoded_per_query": 1647.677,
+          "block_max_skips_per_query": 2219.12,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 10
+        }
+      ]
+    },
+    {
+      "name": "synthetic-zipf",
+      "description": "SYNTHETIC: 200000 generated documents, Zipf(1.07) over 50,000 words, 2 to 6 query words drawn from the same distribution; not a real corpus",
+      "k": 100,
+      "queries": 1000,
+      "docs": 200000,
+      "rows": [
+        {
+          "algorithm": "exhaustive",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 16233.988979999975,
+            "p50_us": 17062.7,
+            "p95_us": 27205.2,
+            "p99_us": 31938.6,
+            "max_us": 64034.8
+          },
+          "postings_scored_per_query": 344134.611,
+          "docs_scored_per_query": 166562.366,
+          "blocks_decoded_per_query": 2692.487,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 100
+        },
+        {
+          "algorithm": "wand",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 7643.592959999994,
+            "p50_us": 6095.3,
+            "p95_us": 19809.5,
+            "p99_us": 31209.4,
+            "max_us": 60296.5
+          },
+          "postings_scored_per_query": 32481.917,
+          "docs_scored_per_query": 11121.713,
+          "blocks_decoded_per_query": 2396.806,
+          "block_max_skips_per_query": 0,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 100
+        },
+        {
+          "algorithm": "block-max-wand",
+          "latency": {
+            "queries": 5000,
+            "mean_us": 10775.535260000019,
+            "p50_us": 7853.9,
+            "p95_us": 30167.1,
+            "p99_us": 52700.9,
+            "max_us": 86651.3
+          },
+          "postings_scored_per_query": 27010.397,
+          "docs_scored_per_query": 9271.125,
+          "blocks_decoded_per_query": 2332.275,
+          "block_max_skips_per_query": 2786.029,
+          "filter_rejected_per_query": 0,
+          "avg_hits_per_query": 100
+        }
+      ]
+    }
+  ],
+  "note": "Single thread, warm cache (see bench query), one process. Per-query time covers statistics, scoring and top-k, not query parsing. Algorithms are run in rotating order each pass. Counters are per-query averages. A blocks-decoded count is for the on-disk index and includes the first block of every list."
+}

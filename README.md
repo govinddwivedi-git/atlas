@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 2 complete (on-disk segments, SPIMI builder, compression, crash-safe publish; segment format v2). Phase 1 (in-memory index, BM25, SciFact evaluation) is the baseline. Next: WAND and Block-Max WAND (Phase 3).
+**Status:** Phase 3 complete (WAND, Block-Max WAND, phrase queries) on top of Phase 2 (on-disk segments, SPIMI, format v2) and Phase 1 (BM25, SciFact evaluation). Next: crawler, PageRank and the UI (Phase 4).
 
 ## Requirements
 
@@ -109,85 +109,47 @@ new index; `RecoverIndex` removes what a crash left behind. This is tested by
 re-running the test binary as a child process that exits at each of 11 points.
 
 Platform for all numbers: Windows 11, Go 1.26.0, Intel i5-1135G7 (8 logical CPUs),
-7.7 GB RAM, SciFact (5,183 docs), analyzer `identifiers=false camel=true`. Sizes are
-deterministic. **The timing tables below were measured on format v1** (the power source was
-not recorded then, though the speed matched a full-clock CPU), and a v2 re-measurement is
-pending: a first attempt ran on battery at 900 of 2,401 MHz, about 2.5 times slower for
-everything including the unchanged analysis step, and was discarded. Reports now record
-`power_source`, and `cmd/bench` warns when it is on battery.
-Raw reports are in `results/`.
+7.7 GB RAM, on mains power (recorded as `power_source` in every report; `cmd/bench` warns on
+battery, where this CPU ran at 900 of 2,401 MHz), SciFact (5,183 docs), analyzer
+`identifiers=false camel=true`, segment format v2. Raw reports are in `results/`.
 
-### Size (`results/index_20261215T110047Z.json`, format v2)
-
-| File | On disk | Fixed-width baseline | Ratio |
-|---|---|---|---|
-| terms.dict | 523,687 | 1,187,235 | 2.27x |
-| postings.bin | 1,290,422 | 4,480,000 | 3.47x |
-| positions.bin | 1,048,201 | 3,449,364 | 3.29x |
-| doclens.bin + ids.bin (+ 268 B seg.meta) | 102,068 | 101,800 | 1.00x |
-| **total** | **2,964,378** | **9,218,399** | **3.11x** |
-
-560,000 postings, 862,341 positions, 33,458 terms, 35,751 blocks. The index is 38.1% of the
-raw corpus text (7.77 MB). The "fixed-width baseline" is a layout with 4-byte
-doc IDs/frequencies/positions, which is what the ratio is against, not against
-a general-purpose compressor.
-
-**Format v1 to v2.** In v1 every term had a 20-byte skip table, which was 36.8% of
-`postings.bin` (715,020 of 1,941,782 bytes) because almost every term has a single
-block (total index 3,538,105 bytes, `results/index_20261213T203536Z.json`). In v2 a
-term with at most 128 postings has no skip table: its block starts at its postings
-offset and its `maxTF` and `minDocLen` (the bounds Block-Max WAND needs) are stored in its
-dictionary entry. Skip tables are now 63,660 bytes (4.9% of `postings.bin`). The
-dictionary grew by 77,633 bytes, `postings.bin` shrank by 651,360, and the total
-fell 16.2%. Search results are unchanged: per-query scores are identical to the in-memory run.
-v1 segments are rejected at open (rebuild them).
-
-### Build time against memory budget (`results/bench_build_20261213T204211Z.json`)
+### Build time against memory budget (`results/bench_build_20261215T113540Z.json`)
 
 `go run ./cmd/bench build`: 5 repetitions per budget, run in rotation. Time includes
-analysis (analysis alone: 1.53 s, median).
+analysis (analysis alone: 1.20 s, median).
 
 | Budget | Runs merged | Median build | Estimated peak | Heap growth (coarse) |
 |---|---|---|---|---|
-| 64 KiB | 991 | 6.44 s (5.15 to 12.6) | 96 KiB | 68 MiB |
-| 1 MiB | 28 | 2.58 s | 1 MiB | 11 MiB |
-| 16 MiB | 1 | 1.99 s | 12 MiB | 39 MiB |
-| 64 MiB | 1 | 1.92 s | 12 MiB | 38 MiB |
-| unlimited | 1 | 1.94 s | 12 MiB | 38 MiB |
+| 64 KiB | 991 | 4.91 s | 96 KiB | 69 MiB |
+| 1 MiB | 28 | 1.94 s | 1 MiB | 12 MiB |
+| 16 MiB | 1 | 1.59 s | 12 MiB | 38 MiB |
+| 64 MiB | 1 | 1.68 s | 12 MiB | 39 MiB |
+| unlimited | 1 | 1.64 s | 12 MiB | 39 MiB |
 
 The output hash was identical across all 25 builds. The whole corpus fits in 12 MiB of
 estimated postings memory, so budgets of 16 MiB and up never spill; "heap growth" is a
 sampled `HeapAlloc` that includes uncollected garbage, so treat it as a rough
 guide only. At very small budgets the merge, not the budget, sets memory use: each
-open run file has a 64 KiB read buffer, which explains the 68 MiB at 991 runs.
-There is no multi-pass merge yet (a build with a tiny budget over a large corpus
-would also hold thousands of files open).
+open run file has a 64 KiB read buffer, which explains the 69 MiB at 991 runs.
+There is no multi-pass merge yet.
 
-### Query latency, memory vs. mmap'd segment (`results/bench_query_20261213T204349Z.json`)
+### Query latency, memory vs. mmap'd segment (`results/bench_query_20261215T113552Z.json`)
 
 `go run ./cmd/bench query`: the 809 SciFact **train** queries, top 100, exhaustive
-scoring, single thread, 5 alternating passes after a discarded warm-up each
-(4,035,536 postings scored per pass). Per-query timing uses the Windows
-performance counter (100 ns resolution): Go's own clock steps by ~0.5 ms here.
+scoring, single thread, 5 alternating passes after a discarded warm-up each. Per-query
+timing uses the Windows performance counter (100 ns resolution): Go's own clock steps by
+~0.5 ms here.
 
-| | mean | p50 | p95 | p99 | max |
-|---|---|---|---|---|---|
-| in-memory | 524 µs | 449 µs | 1,122 µs | 1,703 µs | 21,890 µs |
-| on-disk (mmap) | 596 µs | 533 µs | 1,243 µs | 1,655 µs | 3,632 µs |
+| | mean | p50 | p95 | p99 |
+|---|---|---|---|---|
+| in-memory | 547 us | 453 us | 1,221 us | 2,014 us |
+| on-disk (mmap) | 603 us | 515 us | 1,256 us | 1,840 us |
 
-**Warm cache only.** Opening a segment verifies every CRC, which reads all of its
-files, so they are resident in the OS cache; a cold-cache run was not measured. The
-single 21.9 ms in-memory maximum is a one-off outlier, not a property of the
-index. The two paths return identical hits and bit-identical scores in every pass.
-The on-disk path is about 14% slower on the mean and 19% at the median here (the
-p99 values are within noise of each other); the gap is plausibly block decoding, but I did not profile it; this is an exhaustive scorer, so it says nothing yet about the pruned
-algorithms of Phase 3.
-
-Equality of the disk and memory paths is also a test: `internal/search` compares
-`Exhaustive` on both for random multi-block corpora and for all 809 train queries.
-`go run ./cmd/eval -index index/scifact -split train -title-boost 0.3` evaluates the
-on-disk index and reproduces NDCG@10 0.7001 / Recall@100 0.9320 (train) with
-per-query scores identical to the in-memory run.
+**Warm cache only** (opening verifies every CRC, so the pages are resident; cold cache was
+not measured). The disk path is about 10% slower on the mean and 14% at the median, and
+results are identical in every pass. The 61 ms disk maximum in this run is a single outlier.
+Disk-vs-memory equality is also a test (`internal/search`: random multi-block corpora and
+all 809 train queries), and `eval -index` reproduces train NDCG@10 0.7001 / Recall@100 0.9320.
 
 ### Reproduce
 
@@ -196,5 +158,81 @@ go run ./cmd/fetchdata scifact
 go run ./cmd/indexer -beir data/scifact -index index/scifact -budget 4194304 -replace
 go run ./cmd/bench build
 go run ./cmd/bench query
+go run ./cmd/bench algos
 go test -race ./...
 ```
+
+## Phase 3: WAND, Block-Max WAND, phrase queries
+
+`search.Run(algo, reader, stats, params, query, k)` runs a query with `AlgoExhaustive`,
+`AlgoWAND` or `AlgoBlockMaxWAND`. **All three return the same hits with bit-identical
+scores**; that is a test, not a hope (see below). Score bounds come from each block's
+`maxTF` and `minDocLen` (stored in format v2) and are exposed without decoding the block.
+
+**Exactness.** A document is skipped only when an upper bound on its score is strictly
+below the current k-th score, and equal scores are ranked by external ID, so ties
+are never pruned. Bounds carry a relative 1e-9 slack because float64 BM25 is not exactly
+monotone: with b=1 and an empty document, `Score(tf+1)` can round one ulp below
+`Score(tf)` (found by search, pinned in `TestUpperBoundNeedsSlack`).
+
+**Phrase queries** use double quotes: `python "list comprehension" tutorial`. A phrase is a
+filter: the terms must occur in one field (title or body) at the query's relative positions.
+Scoring is plain BM25 over all terms, with no phrase bonus. Stop-word positions are kept,
+so a stop word inside a phrase is a one-word wildcard ("state of the art" also matches
+"state or a art"). A phrase containing a term absent from the index matches nothing.
+Candidates still come from the OR of all terms and are rejected afterwards, so phrase queries
+are not optimized.
+
+**Tests:** against the exhaustive search on random skewed corpora (memory and disk,
+random k, b=0 and b=1, zero title weight), forced ties, all-zero scores, a block-skip stress
+case (381,178 skips), a case where the best document is the first posting of a block, and all
+809 SciFact train queries at k=10 and 100. Phrases are checked against a direct
+implementation of the definition (34,709 accepted and 55,703 rejected document/query pairs).
+Mutating the code (`>=` to `>`, skipping one document too far, dropping the slack, ignoring
+offsets, letting a phrase span fields) makes these tests fail.
+
+### Results (`results/bench_algos_20261215T114249Z.json`)
+
+`go run ./cmd/bench algos`: warm cache, single thread, rotating order, 5 passes; the run
+aborts if any algorithm returns different hits. Counters are per-query averages.
+
+SciFact train queries (real data, 5,183 documents), on-disk segment:
+
+| k | Algorithm | mean | p50 | p99 | postings scored | docs scored |
+|---|---|---|---|---|---|---|
+| 10 | exhaustive | 477 us | 419 us | 1,437 us | 4,988 | 2,749 |
+| 10 | WAND | 637 us | 517 us | 2,380 us | 858 | 255 |
+| 10 | Block-Max WAND | 848 us | 667 us | 3,463 us | 811 | 240 |
+| 100 | exhaustive | 532 us | 471 us | 1,563 us | 4,988 | 2,749 |
+| 100 | WAND | 842 us | 720 us | 2,643 us | 2,463 | 976 |
+| 100 | Block-Max WAND | 1,007 us | 837 us | 3,260 us | 2,382 | 937 |
+
+**On SciFact the pruned algorithms do 5 to 10 times less scoring work and are slower.** The
+lists are short (about 51 blocks decoded per query in total, one or two per list, and the first block
+of every list is always decoded), so there is almost nothing to skip, and the bookkeeping
+(sorting lists by document, computing bounds) costs more than the scoring it saves.
+
+Synthetic collection (**generated, not real**: 200,000 documents, Zipf(1.07) over 50,000 words,
+1,000 queries of 2 to 6 words drawn from the same distribution):
+
+| k | Algorithm | mean | p50 | p99 | postings scored | docs scored | blocks decoded |
+|---|---|---|---|---|---|---|---|
+| 10 | exhaustive | 16,028 us | 16,832 us | 32,251 us | 344,135 | 166,562 | 2,692 |
+| 10 | WAND | 4,933 us | 3,367 us | 27,557 us | 13,125 | 4,056 | 1,836 |
+| 10 | Block-Max WAND | 6,582 us | 3,958 us | 41,610 us | 9,608 | 2,953 | 1,648 |
+| 100 | exhaustive | 16,234 us | 17,063 us | 31,939 us | 344,135 | 166,562 | 2,692 |
+| 100 | WAND | 7,644 us | 6,095 us | 31,209 us | 32,482 | 11,122 | 2,397 |
+| 100 | Block-Max WAND | 10,776 us | 7,854 us | 52,701 us | 27,010 | 9,271 | 2,332 |
+
+With long lists WAND is 3.2 times faster than exhaustive at k=10 (2.1 times at k=100), at the
+median. **Block-Max WAND does the least scoring work but is slower than plain WAND in my
+implementation**, with a worse p99. Its per-pivot cost (a binary search in every list's skip table, then
+a retry) outweighs the extra skipping at these list lengths; I did not profile or tune it, so this says
+something about this implementation on this data, not about Block-Max WAND in general. The synthetic
+queries draw their words from the document distribution, so they contain very frequent words; real
+query logs differ.
+
+Phrase queries on SciFact (first two words of each train query quoted; `results/` same file) are
+not faster with pruning either. They show the cost of filter-after-OR candidates: about 2,000 to 2,600
+documents per query are rejected by the filter.
+

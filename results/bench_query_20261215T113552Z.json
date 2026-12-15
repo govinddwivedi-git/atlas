@@ -1,0 +1,68 @@
+{
+  "time_utc": "2026-12-15T11:35:46Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "d97e66bd4aa4159ef0643895c666849f81fa67bf",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\go-build\\5b\\5b67605791d507935c659c44e70182c7180661509c241ae23367bfd82268cff3-d\\bench.exe",
+    "query",
+    "-beir",
+    "data/scifact",
+    "-index",
+    "index/scifact",
+    "-passes",
+    "5"
+  ],
+  "dataset": "data/scifact",
+  "index_dir": "index/scifact",
+  "segment": "seg-000001",
+  "analyzer": {
+    "Identifiers": false,
+    "CamelCase": true
+  },
+  "split": "train",
+  "queries": 809,
+  "top_k": 100,
+  "passes_per_index": 5,
+  "per_query_clock": "QueryPerformanceCounter",
+  "per_query_clock_resolution_ns": 100,
+  "memory": {
+    "queries": 4045,
+    "mean_us": 546.6117923362178,
+    "p50_us": 452.8,
+    "p95_us": 1221,
+    "p99_us": 2013.6,
+    "max_us": 6618.3
+  },
+  "disk_mmap": {
+    "queries": 4045,
+    "mean_us": 603.35065512979,
+    "p50_us": 514.8,
+    "p95_us": 1255.5,
+    "p99_us": 1839.9,
+    "max_us": 61464.3
+  },
+  "memory_pass_seconds": [
+    0.7056324,
+    0.41638,
+    0.4085305,
+    0.3830783,
+    0.3991356
+  ],
+  "disk_pass_seconds": [
+    0.718783,
+    0.4491696,
+    0.4521851,
+    0.4509886,
+    0.4546854
+  ],
+  "postings_scored_per_pass": 4035536,
+  "results_identical": true,
+  "note": "Single thread, one process. Warm cache only: opening the segment verified every CRC, which read every file, so its pages are resident in the OS cache, and a discarded warm-up pass ran first. A cold-cache run is not measured. Both paths use the same exhaustive scorer; the difference is the postings source (Go slices vs. varint blocks decoded from a memory map). The two indexes were queried in alternating passes to spread machine drift evenly."
+}
