@@ -252,6 +252,11 @@ type diskIter struct {
 	posData []byte // this term's positions region
 	df, nb  int
 
+	maxTF, minLen         uint32 // bounds of the only block; set when single
+	listMaxTF, listMinLen uint32
+	listBounded           bool
+	decoded               int // blocks decoded so far
+
 	blk  int // current block
 	n, i int // postings in the block, index of the current one
 	docs [codec.BlockSize]uint32
@@ -279,6 +284,8 @@ func newDiskIter(s *Segment, info TermInfo) (*diskIter, error) {
 	it := &diskIter{
 		seg:     s,
 		single:  nb == 1,
+		maxTF:   info.MaxTF,
+		minLen:  info.MinLen,
 		skip:    s.postings[info.PostingsOff:skipEnd], // empty when single
 		data:    s.postings[skipEnd:],
 		posData: s.positions[info.PositionsOff:],
@@ -353,7 +360,52 @@ func (it *diskIter) loadBlock(b int) bool {
 		return false
 	}
 	it.blk, it.n, it.i = b, n, 0
+	it.decoded++
 	return true
+}
+
+var _ BlockMaxIterator = (*diskIter)(nil)
+
+// BlocksDecoded implements BlocksDecoded.
+func (it *diskIter) BlocksDecoded() int { return it.decoded }
+
+// ListBounds implements BlockMaxIterator. For a single-block term the values
+// come from the dictionary; otherwise they are the extremes of the skip table
+// (read once, no block is decoded).
+func (it *diskIter) ListBounds() (uint32, uint32) {
+	if it.single {
+		return it.maxTF, it.minLen
+	}
+	if !it.listBounded {
+		it.listMinLen = ^uint32(0)
+		for b := 0; b < it.nb; b++ {
+			it.listMaxTF = max(it.listMaxTF, it.entry(b, 1))
+			it.listMinLen = min(it.listMinLen, it.entry(b, 2))
+		}
+		it.listBounded = true
+	}
+	return it.listMaxTF, it.listMinLen
+}
+
+// ShallowAdvance implements BlockMaxIterator.
+func (it *diskIter) ShallowAdvance(target DocID) (DocID, uint32, uint32) {
+	if it.done {
+		return NoMoreDocs, 0, 0
+	}
+	if it.single {
+		if uint32(target) > it.docs[it.n-1] {
+			return NoMoreDocs, 0, 0
+		}
+		return DocID(it.docs[it.n-1]), it.maxTF, it.minLen
+	}
+	// The iterator never moves backwards, so the first posting >= target is in
+	// the current block or a later one.
+	lo := it.blk
+	j := lo + sort.Search(it.nb-lo, func(k int) bool { return it.entry(lo+k, 0) >= uint32(target) })
+	if j >= it.nb {
+		return NoMoreDocs, 0, 0
+	}
+	return DocID(it.entry(j, 0)), it.entry(j, 1), it.entry(j, 2)
 }
 
 func (it *diskIter) DocID() DocID {

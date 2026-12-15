@@ -81,3 +81,27 @@ func (emptyIter) Freq() uint32        { return 0 }
 func (emptyIter) Next() DocID         { return NoMoreDocs }
 func (emptyIter) Advance(DocID) DocID { return NoMoreDocs }
 func (emptyIter) Positions() []uint32 { return nil }
+
+// BlockMaxIterator is a PostingsIterator that can bound the score of a
+// document without decoding anything. WAND uses the whole-list bounds;
+// Block-Max WAND uses the bounds of one block at a time.
+//
+// The bounds are the largest term frequency and the shortest document length
+// (in the term's field) among the postings concerned. BM25 grows with the
+// frequency and shrinks with the length, so the pair bounds the score of every
+// posting in the block, whatever the collection statistics are at query time.
+type BlockMaxIterator interface {
+	PostingsIterator
+	// ListBounds are the bounds over the whole list.
+	ListBounds() (maxTF, minLen uint32)
+	// ShallowAdvance describes the block that holds the first posting with
+	// DocID >= target: the last DocID in that block and its bounds. It returns
+	// lastDoc == NoMoreDocs if there is no such posting. It does not move the
+	// iterator and decodes nothing. A target below the current DocID is treated
+	// as the current DocID: the iterator never looks behind itself.
+	ShallowAdvance(target DocID) (lastDoc DocID, maxTF, minLen uint32)
+}
+
+// BlocksDecoded is optionally implemented by iterators that decode blocks, so
+// searches can report how much of a list they actually read.
+type BlocksDecoded interface{ BlocksDecoded() int }

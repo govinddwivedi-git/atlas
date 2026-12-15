@@ -114,7 +114,7 @@ func (m *Mem) Postings(key TermKey) PostingsIterator {
 	if pl == nil {
 		pl = &postingsList{}
 	}
-	return &memIter{pl: pl}
+	return &memIter{pl: pl, lens: m.lens[key.Field]}
 }
 
 // Terms returns every key in (field, term) order. Used by tests and, later,
@@ -129,8 +129,59 @@ func (m *Mem) Terms() []TermKey {
 }
 
 type memIter struct {
-	pl *postingsList
-	i  int
+	pl   *postingsList
+	lens []uint32 // the term's field: DocLen per document
+	i    int
+
+	blocks []memBlock // built on first use by the block-max methods
+}
+
+// memBlock holds the bounds of one 128-posting block, the same geometry the
+// on-disk format uses, so both implementations bound identical sets.
+type memBlock struct {
+	lastDoc       DocID
+	maxTF, minLen uint32
+}
+
+var _ BlockMaxIterator = (*memIter)(nil)
+
+func (it *memIter) buildBlocks() {
+	if it.blocks != nil || len(it.pl.docs) == 0 {
+		return
+	}
+	const bs = 128
+	for lo := 0; lo < len(it.pl.docs); lo += bs {
+		hi := min(lo+bs, len(it.pl.docs))
+		b := memBlock{lastDoc: it.pl.docs[hi-1], minLen: ^uint32(0)}
+		for i := lo; i < hi; i++ {
+			b.maxTF = max(b.maxTF, it.pl.tfs[i])
+			b.minLen = min(b.minLen, it.lens[it.pl.docs[i]])
+		}
+		it.blocks = append(it.blocks, b)
+	}
+}
+
+// ListBounds implements BlockMaxIterator.
+func (it *memIter) ListBounds() (uint32, uint32) {
+	it.buildBlocks()
+	var maxTF uint32
+	minLen := ^uint32(0)
+	for _, b := range it.blocks {
+		maxTF, minLen = max(maxTF, b.maxTF), min(minLen, b.minLen)
+	}
+	return maxTF, minLen
+}
+
+// ShallowAdvance implements BlockMaxIterator.
+func (it *memIter) ShallowAdvance(target DocID) (DocID, uint32, uint32) {
+	it.buildBlocks()
+	// Like the on-disk iterator, never look behind the current posting.
+	target = max(target, it.DocID())
+	j := sort.Search(len(it.blocks), func(k int) bool { return it.blocks[k].lastDoc >= target })
+	if j >= len(it.blocks) {
+		return NoMoreDocs, 0, 0
+	}
+	return it.blocks[j].lastDoc, it.blocks[j].maxTF, it.blocks[j].minLen
 }
 
 func (it *memIter) DocID() DocID {
