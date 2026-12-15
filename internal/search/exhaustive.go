@@ -37,6 +37,24 @@ func sortKeys(keys []index.TermKey) {
 // Counters report how much work a query did.
 type Counters struct {
 	PostingsScored int // (term, document) pairs whose BM25 contribution was computed
+	DocsScored     int // documents whose score was computed (after the filter)
+	BlocksDecoded  int // postings blocks decoded, for iterators that report it
+	BlockMaxSkips  int // Block-Max WAND only: pivots rejected by block bounds without scoring
+}
+
+// DocFilter restricts the documents that may be returned (a phrase match, for
+// example). Match is called with strictly increasing doc IDs. The filter only
+// removes documents; it never changes the score of the ones that remain.
+type DocFilter interface {
+	Match(doc index.DocID) bool
+}
+
+// Query is what the search algorithms execute: the postings lists to score and
+// an optional filter. A document is a candidate if it appears in any of the
+// lists (OR semantics) and passes the filter.
+type Query struct {
+	Keys   []index.TermKey
+	Filter DocFilter
 }
 
 // Result is the outcome of a search.
@@ -59,7 +77,12 @@ type queryTerm struct {
 // It is document-at-a-time: all lists advance together, and for each document
 // the contributions are summed in (field, term) order.
 func Exhaustive(r index.Reader, st Stats, p Params, keys []index.TermKey, k int) Result {
-	keys = append([]index.TermKey(nil), keys...)
+	return ExhaustiveQuery(r, st, p, Query{Keys: keys}, k)
+}
+
+// ExhaustiveQuery is Exhaustive with an optional filter.
+func ExhaustiveQuery(r index.Reader, st Stats, p Params, q Query, k int) Result {
+	keys := append([]index.TermKey(nil), q.Keys...)
 	sortKeys(keys)
 
 	var terms []queryTerm
@@ -85,6 +108,14 @@ func Exhaustive(r index.Reader, st Stats, p Params, keys []index.TermKey, k int)
 		if doc == index.NoMoreDocs {
 			break
 		}
+		if q.Filter != nil && !q.Filter.Match(doc) {
+			for i := range terms {
+				if terms[i].it.DocID() == doc {
+					terms[i].it.Next()
+				}
+			}
+			continue
+		}
 		var score float64
 		for i := range terms {
 			t := &terms[i]
@@ -95,7 +126,13 @@ func Exhaustive(r index.Reader, st Stats, p Params, keys []index.TermKey, k int)
 			c.PostingsScored++
 			t.it.Next()
 		}
+		c.DocsScored++
 		top.Push(Hit{Doc: doc, ExtID: r.ExternalID(doc), Score: score})
+	}
+	for i := range terms {
+		if bd, ok := terms[i].it.(index.BlocksDecoded); ok {
+			c.BlocksDecoded += bd.BlocksDecoded()
+		}
 	}
 	return Result{Hits: top.Sorted(), Counters: c}
 }

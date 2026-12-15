@@ -93,3 +93,17 @@ func (s TermScorer) Score(tf, docLen uint32) float64 {
 	norm := 1 - s.B + s.B*float64(docLen)/s.AvgLen
 	return s.Weight * ((s.K1 + 1) * f / (f + s.K1*norm))
 }
+
+// boundSlack makes an upper bound safe against floating-point rounding. In
+// exact arithmetic the contribution grows with tf and shrinks with the
+// document length, but computed in float64 two nearly equal inputs can round
+// the "wrong" way by an ulp or so. A relative 1e-9 is about a million times
+// that, and small enough not to loosen pruning measurably.
+const boundSlack = 1e-9
+
+// UpperBound is a value no Score(tf, docLen) can exceed when tf <= maxTF and
+// docLen >= minLen. WAND and Block-Max WAND compare sums of these with the
+// current threshold, so they must never be too small.
+func (s TermScorer) UpperBound(maxTF, minLen uint32) float64 {
+	return s.Score(maxTF, minLen) * (1 + boundSlack)
+}

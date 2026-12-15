@@ -34,7 +34,10 @@ func writeAndOpen(t *testing.T, m *index.Mem) *index.Segment {
 
 func sameResult(t *testing.T, label string, mem, disk Result) {
 	t.Helper()
-	if !reflect.DeepEqual(mem, disk) { // Score is compared with ==, i.e. bit for bit
+	// Score is compared with ==, i.e. bit for bit. BlocksDecoded is a property
+	// of the disk format only (memory has no blocks), so it is left out.
+	mem.Counters.BlocksDecoded, disk.Counters.BlocksDecoded = 0, 0
+	if !reflect.DeepEqual(mem, disk) {
 		t.Fatalf("%s: results differ\nmem  %+v\ndisk %+v", label, mem, disk)
 	}
 }
