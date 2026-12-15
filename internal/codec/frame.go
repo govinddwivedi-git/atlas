@@ -30,6 +30,7 @@ const (
 	KindIDs
 	KindMeta
 	KindManifest
+	KindDeletes
 )
 
 // Version is the file format version written by this code.

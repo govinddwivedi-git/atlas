@@ -236,6 +236,12 @@ func (s *Segment) Postings(key TermKey) PostingsIterator {
 	return it
 }
 
+// Terms returns a pull iterator over the segment's dictionary.
+func (s *Segment) Terms() *DictIter { return s.dict.Iter() }
+
+// TermInfo looks a key up in the dictionary.
+func (s *Segment) TermInfo(key TermKey) (TermInfo, bool) { return s.lookup(key) }
+
 // EachTerm calls fn for every key in order until fn returns false.
 func (s *Segment) EachTerm(fn func(TermKey, TermInfo) bool) error { return s.dict.Each(fn) }
 

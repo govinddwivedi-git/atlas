@@ -40,6 +40,9 @@ type Manifest struct {
 	Format     int      `json:"format"`
 	Generation uint64   `json:"generation"` // increases by one per publish
 	Segments   []string `json:"segments"`   // oldest first
+	// Deletes maps a segment name to the file (in the index directory) holding
+	// its tombstones. A segment without an entry has no deleted documents.
+	Deletes map[string]string `json:"deletes,omitempty"`
 }
 
 // crashHook is called at the named points of a publish. It does nothing in
@@ -137,11 +140,16 @@ func RecoverIndex(indexDir string) (Manifest, error) {
 	for _, s := range m.Segments {
 		live[s] = true
 	}
+	liveDel := map[string]bool{}
+	for _, f := range m.Deletes {
+		liveDel[f] = true
+	}
 	present := map[string]bool{}
 	for _, e := range entries {
 		name := e.Name()
 		present[name] = true
-		garbage := strings.HasSuffix(name, ".tmp") || (strings.HasPrefix(name, "seg-") && !live[name])
+		garbage := strings.HasSuffix(name, ".tmp") || (strings.HasPrefix(name, "seg-") && !live[name]) ||
+			(strings.HasPrefix(name, "del-") && !liveDel[name])
 		if garbage {
 			if err := os.RemoveAll(filepath.Join(indexDir, name)); err != nil {
 				return Manifest{}, err
@@ -151,6 +159,14 @@ func RecoverIndex(indexDir string) (Manifest, error) {
 	for _, s := range m.Segments {
 		if !present[s] {
 			return Manifest{}, fmt.Errorf("index: manifest lists %s but it is missing", s)
+		}
+	}
+	for seg, f := range m.Deletes {
+		if !live[seg] {
+			return Manifest{}, fmt.Errorf("index: manifest has deletes for unlisted segment %s", seg)
+		}
+		if !present[f] {
+			return Manifest{}, fmt.Errorf("index: manifest lists %s but it is missing", f)
 		}
 	}
 	return m, nil
@@ -186,7 +202,7 @@ func Publish(indexDir string, build func(segDir string) error) (Manifest, error)
 	syncDir(indexDir)
 	crashHook("segment-renamed")
 
-	updated := Manifest{Format: manifestFormat, Generation: next, Segments: append(append([]string(nil), m.Segments...), name)}
+	updated := Manifest{Format: manifestFormat, Generation: next, Segments: append(append([]string(nil), m.Segments...), name), Deletes: m.Deletes}
 	if err := WriteManifest(indexDir, updated); err != nil {
 		return m, err
 	}

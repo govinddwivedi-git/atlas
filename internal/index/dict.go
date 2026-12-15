@@ -336,3 +336,49 @@ func (d *Dict) Each(fn func(TermKey, TermInfo) bool) error {
 	}
 	return nil
 }
+
+// DictIter walks the dictionary in key order one entry at a time, for callers
+// (the segment merge) that must advance several dictionaries in step.
+type DictIter struct {
+	d   *Dict
+	b   int // current block
+	j   int // entries consumed in the current block
+	dec entryDecoder
+	err error
+}
+
+// Iter returns an iterator positioned before the first key.
+func (d *Dict) Iter() *DictIter {
+	it := &DictIter{d: d, b: -1}
+	return it
+}
+
+// Next returns the next key and its info; ok is false at the end or on error
+// (see Err).
+func (it *DictIter) Next() (key TermKey, info TermInfo, ok bool) {
+	if it.err != nil {
+		return TermKey{}, TermInfo{}, false
+	}
+	if it.b < 0 || it.j == it.d.blockCount(it.b) {
+		if it.b >= 0 && it.dec.pos != it.d.blockEnd(it.b) {
+			it.err = fmt.Errorf("%w: block %d has unread bytes", ErrCorruptDict, it.b)
+			return TermKey{}, TermInfo{}, false
+		}
+		it.b++
+		if it.b >= it.d.numBlocks {
+			return TermKey{}, TermInfo{}, false
+		}
+		it.dec = entryDecoder{data: it.d.data[:it.d.blockEnd(it.b)], pos: it.d.blockOff(it.b)}
+		it.j = 0
+	}
+	info, err := it.dec.next()
+	if err != nil {
+		it.err = err
+		return TermKey{}, TermInfo{}, false
+	}
+	it.j++
+	return keyFromBytes(it.dec.key), info, true
+}
+
+// Err is the first corruption error met.
+func (it *DictIter) Err() error { return it.err }
