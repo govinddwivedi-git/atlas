@@ -176,12 +176,14 @@ func TestSegmentBlockBoundaries(t *testing.T) {
 	}
 }
 
-// The skip-table headers must equal a brute-force computation from the Mem.
-func TestSkipTableHeaders(t *testing.T) {
+// The block bounds must equal a brute-force computation from the Mem. Terms
+// with more than one block keep them in the skip table; single-block terms keep
+// them in the dictionary entry and have no skip table at all.
+func TestBlockBoundsMatchBruteForce(t *testing.T) {
 	rng := rand.New(rand.NewSource(3))
 	m := memOf(t, randomDocs(rng, 500, 40))
 	seg, _ := writeAndOpen(t, m)
-	checked := 0
+	var multi, single int
 	for _, key := range m.Terms() {
 		info, _, _ := seg.dict.Lookup(key)
 		it, err := newDiskIter(seg, info)
@@ -189,6 +191,9 @@ func TestSkipTableHeaders(t *testing.T) {
 			t.Fatal(err)
 		}
 		pl := m.postings[key]
+		if want := SingleBlock(uint32(len(pl.docs))); it.single != want || (len(it.skip) == 0) != want {
+			t.Fatalf("%v df=%d: single=%t skip bytes=%d", key, len(pl.docs), it.single, len(it.skip))
+		}
 		for b := 0; b < it.nb; b++ {
 			lo, hi := b*codec.BlockSize, min((b+1)*codec.BlockSize, len(pl.docs))
 			var maxTF uint32
@@ -197,15 +202,28 @@ func TestSkipTableHeaders(t *testing.T) {
 				maxTF = max(maxTF, pl.tfs[i])
 				minLen = min(minLen, m.DocLen(key.Field, pl.docs[i]))
 			}
+			if it.single {
+				if info.MaxTF != maxTF || info.MinLen != minLen {
+					t.Fatalf("%v: dictionary bounds (%d,%d), want (%d,%d)", key, info.MaxTF, info.MinLen, maxTF, minLen)
+				}
+				if it.lastDoc(0) != uint32(pl.docs[hi-1]) {
+					t.Fatalf("%v: last doc %d, want %d", key, it.lastDoc(0), pl.docs[hi-1])
+				}
+				single++
+				continue
+			}
+			if info.MaxTF != 0 || info.MinLen != 0 {
+				t.Fatalf("%v: multi-block term has dictionary bounds (%d,%d)", key, info.MaxTF, info.MinLen)
+			}
 			if it.entry(b, 0) != uint32(pl.docs[hi-1]) || it.entry(b, 1) != maxTF || it.entry(b, 2) != minLen {
 				t.Fatalf("%v block %d: header (%d,%d,%d), want (%d,%d,%d)", key, b,
 					it.entry(b, 0), it.entry(b, 1), it.entry(b, 2), pl.docs[hi-1], maxTF, minLen)
 			}
-			checked++
+			multi++
 		}
 	}
-	if checked < 50 {
-		t.Fatalf("only %d blocks checked; corpus too small to be meaningful", checked)
+	if single < 50 || multi < 20 {
+		t.Fatalf("corpus too small to be meaningful: %d single-block terms, %d multi-block blocks", single, multi)
 	}
 }
 
@@ -399,7 +417,7 @@ func TestSegmentFilesHaveHeadersAndMeta(t *testing.T) {
 		}
 	}
 	meta := seg.Meta()
-	if meta.NumDocs != 50 || meta.NumTerms != uint64(len(m.Terms())) || meta.FormatVersion != 1 {
+	if meta.NumDocs != 50 || meta.NumTerms != uint64(len(m.Terms())) || meta.FormatVersion != int(codec.Version) {
 		t.Errorf("meta = %+v", meta)
 	}
 	var postings uint64
@@ -454,6 +472,12 @@ func TestSizeReportIsConsistent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var wantSkip int64 // 20 bytes per block, only for terms with more than one block
+	for _, key := range m.Terms() {
+		if df := len(m.postings[key].docs); !SingleBlock(uint32(df)) {
+			wantSkip += int64((df+codec.BlockSize-1)/codec.BlockSize) * 20
+		}
+	}
 	var sum int64
 	for name, n := range r.Files {
 		st, _ := os.Stat(filepath.Join(dir, name))
@@ -466,7 +490,7 @@ func TestSizeReportIsConsistent(t *testing.T) {
 		t.Errorf("Total %d != sum of files %d", r.Total, sum)
 	}
 	meta := seg.Meta()
-	if r.SkipTableBytes != int64(meta.NumBlocks)*20 || r.SkipTableBytes+r.BlockDataBytes != r.Files[filePostings]-12 {
+	if r.SkipTableBytes != wantSkip || r.SkipTableBytes+r.BlockDataBytes != r.Files[filePostings]-12 {
 		t.Errorf("postings.bin split: skip %d + blocks %d vs file %d", r.SkipTableBytes, r.BlockDataBytes, r.Files[filePostings])
 	}
 	if r.Raw.Postings != 8*int64(meta.NumPostings) || r.Raw.Positions != 4*int64(meta.NumPositions) {

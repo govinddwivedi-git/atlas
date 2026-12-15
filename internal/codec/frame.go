@@ -33,7 +33,7 @@ const (
 )
 
 // Version is the file format version written by this code.
-const Version uint16 = 1
+const Version uint16 = 2
 
 const (
 	headerLen = 8

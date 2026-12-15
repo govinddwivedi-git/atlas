@@ -24,6 +24,7 @@ import (
 //
 //	block 0 | block 1 | ... | block offsets (u32 each) | trailer
 //	entry   = shared uvarint | suffixLen uvarint | suffix | df | totalTF | postingsOff | positionsOff (uvarints)
+//	          then, only if df <= codec.BlockSize (the term has a single block): maxTF | minDocLen (uvarints)
 //	trailer = numTerms u32 | numBlocks u32 | blockOffsetsStart u32
 //
 // Lookup binary-searches the blocks by their first key, then scans at most
@@ -40,7 +41,18 @@ type TermInfo struct {
 	TotalTF      uint64 // total occurrences
 	PostingsOff  uint64 // offset of the term's skip table in postings.bin (payload-relative)
 	PositionsOff uint64 // offset of the term's positions in positions.bin
+
+	// MaxTF and MinLen bound the term's only block: the largest term frequency
+	// and the shortest document length (in the term's field) among its
+	// documents. They are stored here, and the term has no skip table, exactly
+	// when DF <= codec.BlockSize. For longer lists the same values are
+	// per block in the skip table and these fields are zero.
+	MaxTF  uint32
+	MinLen uint32
 }
+
+// SingleBlock reports whether a list of df postings fits in one block.
+func SingleBlock(df uint32) bool { return df <= codec.BlockSize }
 
 // ErrCorruptDict is returned for a dictionary whose bytes are inconsistent.
 var ErrCorruptDict = errors.New("index: corrupt term dictionary")
@@ -91,6 +103,12 @@ func (b *dictBuilder) add(key TermKey, info TermInfo) error {
 	b.buf = codec.AppendUvarint(b.buf, info.TotalTF)
 	b.buf = codec.AppendUvarint(b.buf, info.PostingsOff)
 	b.buf = codec.AppendUvarint(b.buf, info.PositionsOff)
+	if SingleBlock(info.DF) {
+		b.buf = codec.AppendUvarint(b.buf, uint64(info.MaxTF))
+		b.buf = codec.AppendUvarint(b.buf, uint64(info.MinLen))
+	} else if info.MaxTF != 0 || info.MinLen != 0 {
+		return fmt.Errorf("index: term %v: block bounds belong in the skip table when df=%d", key, info.DF)
+	}
 	b.prev = k
 	b.n++
 	return nil
@@ -219,7 +237,25 @@ func (e *entryDecoder) next() (TermInfo, error) {
 	if rest[0] > math.MaxUint32 {
 		return info, fmt.Errorf("%w: df %d too large", ErrCorruptDict, rest[0])
 	}
-	return TermInfo{DF: uint32(rest[0]), TotalTF: rest[1], PostingsOff: rest[2], PositionsOff: rest[3]}, nil
+	info = TermInfo{DF: uint32(rest[0]), TotalTF: rest[1], PostingsOff: rest[2], PositionsOff: rest[3]}
+	if SingleBlock(info.DF) {
+		for i := 0; i < 2; i++ {
+			v, n, err := codec.Uvarint(e.data[e.pos:])
+			if err != nil {
+				return TermInfo{}, fmt.Errorf("%w: %v", ErrCorruptDict, err)
+			}
+			if v > math.MaxUint32 {
+				return TermInfo{}, fmt.Errorf("%w: block bound %d too large", ErrCorruptDict, v)
+			}
+			e.pos += n
+			if i == 0 {
+				info.MaxTF = uint32(v)
+			} else {
+				info.MinLen = uint32(v)
+			}
+		}
+	}
+	return info, nil
 }
 
 // firstKey returns the first key of block i as a slice of the payload (the

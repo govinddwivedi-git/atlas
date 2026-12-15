@@ -246,7 +246,8 @@ func (s *Segment) EachTerm(fn func(TermKey, TermInfo) bool) error { return s.dic
 // cannot contain the target are never decoded.
 type diskIter struct {
 	seg     *Segment
-	skip    []byte // numBlocks * skipEntryLen
+	skip    []byte // numBlocks * skipEntryLen; empty for a single-block term
+	single  bool   // one block: no skip table, offsets are 0
 	data    []byte // block-data region (bytes after the skip table)
 	posData []byte // this term's positions region
 	df, nb  int
@@ -268,13 +269,17 @@ func newDiskIter(s *Segment, info TermInfo) (*diskIter, error) {
 		return nil, fmt.Errorf("%w: term with zero document frequency", ErrCorruptSegment)
 	}
 	nb := (int(info.DF) + codec.BlockSize - 1) / codec.BlockSize
-	skipEnd := info.PostingsOff + uint64(nb*skipEntryLen)
+	skipEnd := info.PostingsOff
+	if nb > 1 { // single-block terms have no skip table
+		skipEnd += uint64(nb * skipEntryLen)
+	}
 	if skipEnd > uint64(len(s.postings)) || info.PositionsOff > uint64(len(s.positions)) {
 		return nil, fmt.Errorf("%w: term offsets outside the files", ErrCorruptSegment)
 	}
 	it := &diskIter{
 		seg:     s,
-		skip:    s.postings[info.PostingsOff:skipEnd],
+		single:  nb == 1,
+		skip:    s.postings[info.PostingsOff:skipEnd], // empty when single
 		data:    s.postings[skipEnd:],
 		posData: s.positions[info.PositionsOff:],
 		df:      int(info.DF),
@@ -290,7 +295,29 @@ func newDiskIter(s *Segment, info TermInfo) (*diskIter, error) {
 func (it *diskIter) entry(b, field int) uint32 {
 	return binary.LittleEndian.Uint32(it.skip[b*skipEntryLen+4*field:])
 }
-func (it *diskIter) lastDoc(b int) uint32 { return it.entry(b, 0) }
+
+// lastDoc is the largest doc ID of block b. Only multi-block terms store it;
+// the single block of a short list is always the loaded one.
+func (it *diskIter) lastDoc(b int) uint32 {
+	if it.single {
+		return it.docs[it.n-1]
+	}
+	return it.entry(b, 0)
+}
+
+func (it *diskIter) dataOff(b int) int {
+	if it.single {
+		return 0
+	}
+	return int(it.entry(b, 3))
+}
+
+func (it *diskIter) posOff(b int) int {
+	if it.single {
+		return 0
+	}
+	return int(it.entry(b, 4))
+}
 
 // loadBlock decodes block b and positions the iterator on its first posting.
 func (it *diskIter) loadBlock(b int) bool {
@@ -302,7 +329,7 @@ func (it *diskIter) loadBlock(b int) bool {
 	if b > 0 {
 		prev = int64(it.lastDoc(b - 1))
 	}
-	off := int(it.entry(b, 3))
+	off := it.dataOff(b)
 	var err error
 	switch {
 	case off > len(it.data):
@@ -310,8 +337,15 @@ func (it *diskIter) loadBlock(b int) bool {
 	default:
 		_, err = codec.DecodeBlock(it.data[off:], prev, it.docs[:n], it.tfs[:n])
 	}
-	if err == nil && it.docs[n-1] != it.lastDoc(b) {
-		err = fmt.Errorf("%w: block %d ends at doc %d, skip table says %d", ErrCorruptSegment, b, it.docs[n-1], it.lastDoc(b))
+	if err == nil {
+		if it.single {
+			// No skip table to compare with; at least the doc IDs must exist.
+			if int(it.docs[n-1]) >= it.seg.meta.NumDocs {
+				err = fmt.Errorf("%w: doc %d beyond the segment's %d documents", ErrCorruptSegment, it.docs[n-1], it.seg.meta.NumDocs)
+			}
+		} else if it.docs[n-1] != it.entry(b, 0) {
+			err = fmt.Errorf("%w: block %d ends at doc %d, skip table says %d", ErrCorruptSegment, b, it.docs[n-1], it.entry(b, 0))
+		}
 	}
 	if err != nil {
 		it.seg.setErr(err)
@@ -377,7 +411,7 @@ func (it *diskIter) Positions() []uint32 {
 		return nil
 	}
 	if it.posBlk != it.blk || it.posIdx > it.i {
-		off := int(it.entry(it.blk, 4))
+		off := it.posOff(it.blk)
 		if off > len(it.posData) {
 			it.seg.setErr(fmt.Errorf("%w: positions offset outside file", ErrCorruptSegment))
 			return nil

@@ -14,10 +14,10 @@ import (
 	"github.com/govinddwivedi-git/atlas/internal/codec"
 )
 
-// A segment is a directory of immutable files (format version 1):
+// A segment is a directory of immutable files (format version 2):
 //
 //	terms.dict      term dictionary (dict.go)
-//	postings.bin    per term: skip table, then blocks of up to 128 postings
+//	postings.bin    per term: skip table (only if df > 128), then blocks of up to 128 postings
 //	positions.bin   per posting: tf position deltas
 //	doclens.bin     u32 length per (field, doc)
 //	ids.bin         external IDs
@@ -34,6 +34,11 @@ import (
 // dataOff is the block's offset inside the term's block-data region (the bytes
 // after the skip table); posOff is the offset of the block's positions inside
 // the term's positions region. A term's number of blocks is ceil(df/128).
+//
+// A term with df <= 128 has a single block, so none of that is needed: it has
+// no skip table, its block starts at the term's offset, its positions at the
+// term's positions offset, and its maxTF and minDocLen live in the dictionary
+// entry (TermInfo). The last doc ID is whatever decoding the block yields.
 
 // File names inside a segment directory.
 const (
@@ -179,7 +184,9 @@ func (w *segmentWriter) addTerm(key TermKey, docs, tfs, positions []uint32) erro
 	lens := w.lens[key.Field]
 	w.blockData, w.posData, w.skip = w.blockData[:0], w.posData[:0], w.skip[:0]
 
+	single := SingleBlock(uint32(len(docs)))
 	var totalTF uint64
+	var info TermInfo
 	prev := int64(-1)
 	pi := 0 // index into positions
 	for start := 0; start < len(docs); start += codec.BlockSize {
@@ -195,11 +202,15 @@ func (w *segmentWriter) addTerm(key TermKey, docs, tfs, positions []uint32) erro
 			minLen = min(minLen, lens[d])
 			totalTF += uint64(bt[i])
 		}
-		w.skip = binary.LittleEndian.AppendUint32(w.skip, bd[len(bd)-1])
-		w.skip = binary.LittleEndian.AppendUint32(w.skip, maxTF)
-		w.skip = binary.LittleEndian.AppendUint32(w.skip, minLen)
-		w.skip = binary.LittleEndian.AppendUint32(w.skip, uint32(len(w.blockData)))
-		w.skip = binary.LittleEndian.AppendUint32(w.skip, uint32(len(w.posData)))
+		if single {
+			info.MaxTF, info.MinLen = maxTF, minLen
+		} else {
+			w.skip = binary.LittleEndian.AppendUint32(w.skip, bd[len(bd)-1])
+			w.skip = binary.LittleEndian.AppendUint32(w.skip, maxTF)
+			w.skip = binary.LittleEndian.AppendUint32(w.skip, minLen)
+			w.skip = binary.LittleEndian.AppendUint32(w.skip, uint32(len(w.blockData)))
+			w.skip = binary.LittleEndian.AppendUint32(w.skip, uint32(len(w.posData)))
+		}
 
 		var err error
 		if w.blockData, err = codec.AppendBlock(w.blockData, prev, bd, bt); err != nil {
@@ -224,7 +235,8 @@ func (w *segmentWriter) addTerm(key TermKey, docs, tfs, positions []uint32) erro
 		return codec.ErrTooLarge
 	}
 
-	info := TermInfo{DF: uint32(len(docs)), TotalTF: totalTF, PostingsOff: w.postings.Offset(), PositionsOff: w.positions.Offset()}
+	info.DF, info.TotalTF = uint32(len(docs)), totalTF
+	info.PostingsOff, info.PositionsOff = w.postings.Offset(), w.positions.Offset()
 	if err := w.dict.add(key, info); err != nil {
 		return err
 	}

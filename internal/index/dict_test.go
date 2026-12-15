@@ -37,10 +37,14 @@ func randomEntries(rng *rand.Rand, n int) []dictEntry {
 	sort.Slice(keys, func(i, j int) bool { return keys[i].Less(keys[j]) })
 	out := make([]dictEntry, n)
 	for i, k := range keys {
-		out[i] = dictEntry{k, TermInfo{
+		ti := TermInfo{
 			DF: 1 + uint32(rng.Intn(1000)), TotalTF: uint64(rng.Intn(100000)),
 			PostingsOff: uint64(rng.Intn(1 << 30)), PositionsOff: uint64(rng.Intn(1 << 30)),
-		}}
+		}
+		if SingleBlock(ti.DF) { // bounds live in the dictionary only for short lists
+			ti.MaxTF, ti.MinLen = 1+uint32(rng.Intn(50)), uint32(rng.Intn(1<<20))
+		}
+		out[i] = dictEntry{k, ti}
 	}
 	return out
 }
