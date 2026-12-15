@@ -116,6 +116,8 @@ func buildCmd(args []string) error {
 			"so it is a coarse lower bound that also counts GC garbage not yet collected.",
 	}
 
+	warnPower(rep.Info)
+
 	// How much of the build is analysis? Subtract this from the rows to see the
 	// indexing-only cost.
 	var an1 []float64
@@ -383,6 +385,7 @@ func queryCmd(args []string) error {
 			"(Go slices vs. varint blocks decoded from a memory map). " +
 			"The two indexes were queried in alternating passes to spread machine drift evenly.",
 	}
+	warnPower(rep.Info)
 	var memLat, diskLat []float64
 	for i := 0; i < *passes; i++ {
 		l, tot, _, fp := pass(mem)
@@ -419,6 +422,14 @@ func queryCmd(args []string) error {
 }
 
 // ------------------------------------------------------------- helpers ----
+
+// warnPower tells the operator, before the long part of a run, that its timings
+// will not be comparable with runs on mains power. The report records it too.
+func warnPower(i runinfo.Info) {
+	if i.PowerSource == "battery" {
+		fmt.Fprintln(os.Stderr, "WARNING: running on battery; the CPU is probably throttled and these timings are not comparable with runs on AC power")
+	}
+}
 
 func summarize(xs []float64) Latency {
 	s := append([]float64(nil), xs...)

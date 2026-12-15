@@ -1,0 +1,81 @@
+{
+  "time_utc": "2026-12-15T11:00:47Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "ram_bytes": 8215089152,
+  "git_commit": "135fde5b5a1630c6f497b5957287ee36ae44d458",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\go-build\\9e\\9ed0c629507bdcc2aedbf190ec97fd43ae8ade96823139b48a877fbc20cb278e-d\\indexer.exe",
+    "-beir",
+    "data/scifact",
+    "-index",
+    "index/scifact",
+    "-budget",
+    "4194304",
+    "-out",
+    "results"
+  ],
+  "index_dir": "index/scifact",
+  "segment": "seg-000001",
+  "analyzer": {
+    "Identifiers": false,
+    "CamelCase": true
+  },
+  "mem_budget_bytes": 4194304,
+  "build": {
+    "seconds": 4.8396931,
+    "runs": 4,
+    "peak_estimate_bytes": 4195704,
+    "max_doc_estimate_bytes": 22814
+  },
+  "corpus_text_bytes": 7773198,
+  "segment_meta": {
+    "format_version": 2,
+    "num_docs": 5183,
+    "total_len": [
+      54161,
+      808180
+    ],
+    "num_terms": 33458,
+    "num_postings": 560000,
+    "num_positions": 862341,
+    "num_blocks": 35751,
+    "analyzer": {
+      "Identifiers": false,
+      "CamelCase": true
+    }
+  },
+  "sizes": {
+    "files": {
+      "doclens.bin": 41476,
+      "ids.bin": 60324,
+      "positions.bin": 1048201,
+      "postings.bin": 1290422,
+      "seg.meta": 268,
+      "terms.dict": 523687
+    },
+    "total": 2964378,
+    "skip_table_bytes": 63660,
+    "block_data_bytes": 1226750,
+    "raw": {
+      "postings": 4480000,
+      "positions": 3449364,
+      "dict": 1187235,
+      "doclens": 41476,
+      "ids": 60324,
+      "total": 9218399
+    }
+  },
+  "segment_file_sha256": {
+    "doclens.bin": "cb1f823c8130868c915e9b8d7582be52a38c5ebb8a9b670c391ef17af3db1c09",
+    "ids.bin": "6f1c4168b8431d795cc828ec601b6f61675d7a91957b493ef1ffebbe7f43c09c",
+    "positions.bin": "68eeaa48cca85ddd124b5d967dbe04e3d717ffe92fa4d0051cb8e8a689b2891d",
+    "postings.bin": "bf0d6521298ce63d1a4fd2a83607c69db0a2c7658045f6b5c832317623f5524b",
+    "seg.meta": "0203b7d9a6e2fe674fa6bbda4efd80d1a5e62d93a205a0b79d809bb4a04a4765",
+    "terms.dict": "f9ec7f10d55917a5ffdb607570679bd5a0eeb64d0990006339686fdc31d147eb"
+  }
+}

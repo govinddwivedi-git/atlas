@@ -35,7 +35,21 @@ func TestWriteReportNeverOverwrites(t *testing.T) {
 
 func TestCollectFillsTheFields(t *testing.T) {
 	i := Collect()
+	if i.PowerSource != "ac" && i.PowerSource != "battery" && i.PowerSource != "unknown" {
+		t.Fatalf("power source %q", i.PowerSource)
+	}
 	if i.GoVersion == "" || i.GOOS == "" || i.NumCPU < 1 || i.CPUModel == "" || i.GitCommit == "" || i.Time == "" {
 		t.Fatalf("%+v", i)
+	}
+}
+
+func TestClassifyPower(t *testing.T) {
+	for in, want := range map[string]string{
+		"none": "ac", "": "unknown", "1": "battery", "1\r\n": "battery", "2": "ac", "3": "ac", "4": "battery", "5": "battery",
+		"6": "ac", "9": "ac", "10": "unknown", "x": "unknown",
+	} {
+		if got := classifyPower(in); got != want {
+			t.Errorf("classifyPower(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 2 complete (on-disk segments, SPIMI builder, compression, crash-safe publish). Phase 1 (in-memory index, BM25, SciFact evaluation) is the baseline. Next: WAND and Block-Max WAND (Phase 3).
+**Status:** Phase 2 complete (on-disk segments, SPIMI builder, compression, crash-safe publish; segment format v2). Phase 1 (in-memory index, BM25, SciFact evaluation) is the baseline. Next: WAND and Block-Max WAND (Phase 3).
 
 ## Requirements
 
@@ -108,25 +108,39 @@ replaced by write-temp, fsync, rename), so a crash leaves either the old or the
 new index; `RecoverIndex` removes what a crash left behind. This is tested by
 re-running the test binary as a child process that exits at each of 11 points.
 
-All numbers below: Windows 11, Go 1.26.0, Intel i5-1135G7 (8 logical CPUs),
-7.7 GB RAM, SciFact (5,183 docs), analyzer `identifiers=false camel=true`.
+Platform for all numbers: Windows 11, Go 1.26.0, Intel i5-1135G7 (8 logical CPUs),
+7.7 GB RAM, SciFact (5,183 docs), analyzer `identifiers=false camel=true`. Sizes are
+deterministic. **The timing tables below were measured on format v1** (the power source was
+not recorded then, though the speed matched a full-clock CPU), and a v2 re-measurement is
+pending: a first attempt ran on battery at 900 of 2,401 MHz, about 2.5 times slower for
+everything including the unchanged analysis step, and was discarded. Reports now record
+`power_source`, and `cmd/bench` warns when it is on battery.
 Raw reports are in `results/`.
 
-### Size (`results/index_20261213T203536Z.json`)
+### Size (`results/index_20261215T110047Z.json`, format v2)
 
 | File | On disk | Fixed-width baseline | Ratio |
 |---|---|---|---|
-| terms.dict | 446,054 | 1,187,235 | 2.66x |
-| postings.bin | 1,941,782 | 4,480,000 | 2.31x |
+| terms.dict | 523,687 | 1,187,235 | 2.27x |
+| postings.bin | 1,290,422 | 4,480,000 | 3.47x |
 | positions.bin | 1,048,201 | 3,449,364 | 3.29x |
 | doclens.bin + ids.bin (+ 268 B seg.meta) | 102,068 | 101,800 | 1.00x |
-| **total** | **3,538,105** | **9,218,399** | **2.61x** |
+| **total** | **2,964,378** | **9,218,399** | **3.11x** |
 
-560,000 postings, 862,341 positions, 33,458 terms, 35,751 blocks. The index is 45.5% of the
+560,000 postings, 862,341 positions, 33,458 terms, 35,751 blocks. The index is 38.1% of the
 raw corpus text (7.77 MB). The "fixed-width baseline" is a layout with 4-byte
 doc IDs/frequencies/positions, which is what the ratio is against, not against
-a general-purpose compressor. **Skip tables are 36.8% of `postings.bin`**
-(715,020 bytes): almost every term has a single block and still pays one.
+a general-purpose compressor.
+
+**Format v1 to v2.** In v1 every term had a 20-byte skip table, which was 36.8% of
+`postings.bin` (715,020 of 1,941,782 bytes) because almost every term has a single
+block (total index 3,538,105 bytes, `results/index_20261213T203536Z.json`). In v2 a
+term with at most 128 postings has no skip table: its block starts at its postings
+offset and its `maxTF` and `minDocLen` (the bounds Block-Max WAND needs) are stored in its
+dictionary entry. Skip tables are now 63,660 bytes (4.9% of `postings.bin`). The
+dictionary grew by 77,633 bytes, `postings.bin` shrank by 651,360, and the total
+fell 16.2%. Search results are unchanged: per-query scores are identical to the in-memory run.
+v1 segments are rejected at open (rebuild them).
 
 ### Build time against memory budget (`results/bench_build_20261213T204211Z.json`)
 

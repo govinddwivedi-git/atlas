@@ -18,12 +18,16 @@ import (
 
 // Info is embedded in every result file.
 type Info struct {
-	Time        string   `json:"time_utc"`
-	GoVersion   string   `json:"go_version"`
-	GOOS        string   `json:"goos"`
-	GOARCH      string   `json:"goarch"`
-	NumCPU      int      `json:"num_cpu"`
-	CPUModel    string   `json:"cpu_model"`
+	Time      string `json:"time_utc"`
+	GoVersion string `json:"go_version"`
+	GOOS      string `json:"goos"`
+	GOARCH    string `json:"goarch"`
+	NumCPU    int    `json:"num_cpu"`
+	CPUModel  string `json:"cpu_model"`
+	// PowerSource is "ac", "battery" or "unknown". A laptop on battery can run
+	// at well under half speed (seen here: 900 of 2401 MHz), which makes timings
+	// incomparable; the report says so instead of leaving it to be guessed.
+	PowerSource string   `json:"power_source"`
 	RAMBytes    uint64   `json:"ram_bytes"`
 	GitCommit   string   `json:"git_commit"`
 	GitDirty    bool     `json:"git_dirty"` // tracked files differ from the commit
@@ -37,7 +41,7 @@ func Collect() Info {
 	return Info{
 		Time: time.Now().UTC().Format(time.RFC3339), GoVersion: runtime.Version(),
 		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, NumCPU: runtime.NumCPU(),
-		CPUModel: cpu, RAMBytes: ram, GitCommit: commit, GitDirty: dirty,
+		CPUModel: cpu, PowerSource: powerSource(), RAMBytes: ram, GitCommit: commit, GitDirty: dirty,
 		CommandLine: os.Args,
 	}
 }
@@ -103,6 +107,30 @@ func readMachineInfo() (cpu string, ram uint64) {
 		cpu = "unknown"
 	}
 	return cpu, ram
+}
+
+// powerSource reports whether the machine runs on mains power. Only Windows is
+// implemented; a machine without a battery (a desktop) reports "ac".
+func powerSource() string {
+	if runtime.GOOS != "windows" {
+		return "unknown"
+	}
+	// Win32_Battery.BatteryStatus: 1 = discharging, 2 = on AC, 3..5 = charged/low/critical,
+	// 6..9 = charging. "none" (printed by the script) means a desktop; an empty
+	// answer means the query itself failed, which must not be read as mains.
+	return classifyPower(powershell("$b = Get-CimInstance Win32_Battery | Select-Object -First 1; if ($b) { $b.BatteryStatus } else { 'none' }"))
+}
+
+func classifyPower(batteryStatus string) string {
+	switch strings.TrimSpace(batteryStatus) {
+	case "none":
+		return "ac"
+	case "1", "4", "5": // discharging, low, critical
+		return "battery"
+	case "2", "3", "6", "7", "8", "9":
+		return "ac"
+	}
+	return "unknown"
 }
 
 func powershell(script string) string {
