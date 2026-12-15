@@ -1,10 +1,14 @@
 module github.com/govinddwivedi-git/atlas
 
-go 1.26
+go 1.26.0
 
 require (
 	github.com/edsrzf/mmap-go v1.2.0
 	github.com/kljensen/snowball v0.10.0
 )
 
-require golang.org/x/sys v0.0.0-20211216021012-1d35b9e2eb4e // indirect
+require (
+	github.com/temoto/robotstxt v1.1.2 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+)
