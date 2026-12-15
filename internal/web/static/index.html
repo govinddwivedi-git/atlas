@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas search</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>Atlas</h1>
+  <form id="form" role="search" autocomplete="off">
+    <div class="box">
+      <input id="q" name="q" type="search" placeholder='Search, or "quote a phrase"' maxlength="200" aria-label="Search" aria-autocomplete="list" aria-controls="suggest" autofocus>
+      <ul id="suggest" role="listbox" hidden></ul>
+    </div>
+    <button type="submit">Search</button>
+  </form>
+  <p id="meta" aria-live="polite"></p>
+  <p id="dym" hidden></p>
+  <ol id="results"></ol>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

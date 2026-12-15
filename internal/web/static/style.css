@@ -1,0 +1,20 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { font-weight: 600; letter-spacing: .02em; }
+form { display: flex; gap: .5rem; }
+.box { position: relative; flex: 1; }
+input { width: 100%; box-sizing: border-box; padding: .6rem .8rem; font-size: 1.05rem; border: 1px solid #8886; border-radius: .4rem; }
+button { padding: .6rem 1rem; font-size: 1rem; border-radius: .4rem; border: 1px solid #8886; cursor: pointer; }
+#suggest { position: absolute; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 0; list-style: none; background: Canvas; border: 1px solid #8886; border-radius: .4rem; z-index: 5; }
+#suggest li { padding: .4rem .8rem; cursor: pointer; }
+#suggest li[aria-selected="true"], #suggest li:hover { background: #38f3; }
+#meta, #dym { color: #888; margin: .8rem 0 0; }
+#dym { color: inherit; }
+ol { list-style: none; padding: 0; }
+li.hit { margin: 1.2rem 0; }
+.hit .title { font-size: 1.1rem; }
+.hit .url { color: #2a7a3a; font-size: .85rem; word-break: break-all; }
+.hit .snip { margin-top: .2rem; line-height: 1.4; }
+mark { background: #fd05; color: inherit; font-weight: 600; border-radius: .15rem; }
+.score { color: #888; font-size: .75rem; }

@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 3 complete (WAND, Block-Max WAND, phrase queries) on top of Phase 2 (on-disk segments, SPIMI, format v2) and Phase 1 (BM25, SciFact evaluation). Next: crawler, PageRank and the UI (Phase 4).
+**Status:** Phase 4 complete (crawler, near-duplicate detection, PageRank, spelling, autocomplete, web UI), on top of Phase 3 (WAND, Block-Max WAND, phrase queries), Phase 2 (on-disk segments, SPIMI, format v2) and Phase 1 (BM25, SciFact evaluation). Next: incremental updates and segment merging (Phase 5).
 
 ## Requirements
 
@@ -25,8 +25,9 @@ go mod edit -module NEW/PATH
 ## Layout
 
 ```
-cmd/        fetchdata, eval, indexer, bench
-internal/   dataset, analysis, codec, index, search, eval, runinfo
+cmd/        fetchdata, eval, indexer, bench, crawl, atlas
+internal/   dataset, analysis, codec, index, search, eval, runinfo,
+            docstore, htmlx, crawl, dedup, pagerank, suggest, snippet, site, web
 testdata/   small hand-made fixtures used by tests
 data/       downloaded datasets (git-ignored)
 ```
@@ -236,3 +237,43 @@ Phrase queries on SciFact (first two words of each train query quoted; `results/
 not faster with pruning either. They show the cost of filter-after-OR candidates: about 2,000 to 2,600
 documents per query are rejected by the filter.
 
+
+## Phase 4: crawler, PageRank, spelling, autocomplete, UI
+
+```
+go run ./cmd/crawl -seed http://localhost:8000/ -allow localhost:8000 -out site   # crawl, dedup, build index + PageRank
+go run ./cmd/atlas -site site                                                      # http://127.0.0.1:8080/
+```
+
+**Crawler safety is structural.** `-allow` is required and a host outside it is never requested, however it was
+found (link or redirect). robots.txt is fetched first per host and obeyed, including `Crawl-delay`; a 5xx or
+unreachable robots.txt means "disallow everything", 4xx means "allow everything". Requests to one host are
+serialized and spaced by `-delay` (default 1 s); page count, depth, body size and redirect chain are capped. One
+dispatcher goroutine owns all state; workers only do HTTP. The crawler has been run only against in-process test
+servers and a local file server: **no real website has been crawled**.
+
+**Pipeline.** Pages are parsed with `golang.org/x/net/html` (visible text, title, links, canonical, robots meta;
+`noindex` pages are not stored, `nofollow` links are not followed), near-duplicates are dropped with SimHash
+(64-bit fingerprint of word 3-grams; distance <= 3, found with a 4-block pigeonhole index that matches a brute-force
+scan in the tests) and the survivors go to an append-only, checksummed document store (`internal/docstore`, torn-tail
+recovery tested at every byte offset). Links from a dropped duplicate are credited to the page that was kept.
+
+**Ranking.** BM25 retrieval is unchanged (WAND by default; all algorithms give identical results). The top 100 hits
+are then re-ranked by `bm25 * (1 + 0.2 * pagerank / max_pagerank)`. PageRank is power iteration (damping 0.85,
+dangling pages spread uniformly, self-links and repeated links ignored), checked against a hand solution and a dense
+linear solve. **The 0.2 weight is a heuristic and has not been evaluated**: SciFact has no links and a crawled site has
+no relevance judgments, so there is no measurement of whether the prior helps.
+
+**Spelling and autocomplete.** "Did you mean" corrects words that do not occur in the indexed text to the nearest
+dictionary word within 2 edits (insert, delete, substitute, adjacent swap), using a SymSpell-style delete index that returns
+exactly what a full scan returns (the scan comparison found and fixed a bug with one-letter words). Autocomplete
+returns up to 3 page titles starting with the input, then completions of the last word. Dictionaries are built from the
+stored page text at startup.
+
+**UI.** `internal/web` serves a single page and `/api/search`, `/api/suggest`, `/healthz`. Titles and snippets reach
+the page as JSON strings and are inserted with `textContent` (a test fails if the script ever uses `innerHTML`),
+snippets are lists of (text, matched) parts, and a strict Content-Security-Policy forbids inline script. The server
+binds to 127.0.0.1 by default, has no authentication, and sets read/write timeouts.
+
+No retrieval-quality numbers are claimed for Phase 4: the work is about correctness of the parts, and none of it
+changes the SciFact results. Latency of the UI path was not benchmarked.
