@@ -72,6 +72,7 @@ func wand(r index.Reader, st Stats, p Params, q Query, k int, blockMax bool) Res
 	}
 	keys := append([]index.TermKey(nil), q.Keys...)
 	sortKeys(keys)
+	filter := q.filter()
 
 	var terms []wandTerm
 	for i, key := range keys {
@@ -173,7 +174,9 @@ func wand(r index.Reader, st Stats, p Params, q Query, k int, blockMax bool) Res
 		}
 
 		// Every list that contains the pivot sits on it: evaluate it.
-		if q.Filter == nil || q.Filter.Match(pivot) {
+		if filter != nil && !filter.Match(pivot) {
+			c.FilterRejected++
+		} else {
 			var score float64
 			for i := range terms { // (field, term) order, as in the exhaustive search
 				t := &terms[i]

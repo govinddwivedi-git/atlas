@@ -40,6 +40,7 @@ type Counters struct {
 	DocsScored     int // documents whose score was computed (after the filter)
 	BlocksDecoded  int // postings blocks decoded, for iterators that report it
 	BlockMaxSkips  int // Block-Max WAND only: pivots rejected by block bounds without scoring
+	FilterRejected int // candidate documents the filter turned down
 }
 
 // DocFilter restricts the documents that may be returned (a phrase match, for
@@ -52,9 +53,21 @@ type DocFilter interface {
 // Query is what the search algorithms execute: the postings lists to score and
 // an optional filter. A document is a candidate if it appears in any of the
 // lists (OR semantics) and passes the filter.
+//
+// A filter holds postings iterators, which only move forward, so one filter
+// serves exactly one execution. The query therefore carries a factory, and
+// every execution asks it for a fresh filter. A Query value can be run any
+// number of times, with any algorithm.
 type Query struct {
-	Keys   []index.TermKey
-	Filter DocFilter
+	Keys      []index.TermKey
+	NewFilter func() DocFilter // nil means no filter
+}
+
+func (q Query) filter() DocFilter {
+	if q.NewFilter == nil {
+		return nil
+	}
+	return q.NewFilter()
 }
 
 // Result is the outcome of a search.
@@ -84,6 +97,7 @@ func Exhaustive(r index.Reader, st Stats, p Params, keys []index.TermKey, k int)
 func ExhaustiveQuery(r index.Reader, st Stats, p Params, q Query, k int) Result {
 	keys := append([]index.TermKey(nil), q.Keys...)
 	sortKeys(keys)
+	filter := q.filter()
 
 	var terms []queryTerm
 	for i, key := range keys {
@@ -108,7 +122,8 @@ func ExhaustiveQuery(r index.Reader, st Stats, p Params, q Query, k int) Result 
 		if doc == index.NoMoreDocs {
 			break
 		}
-		if q.Filter != nil && !q.Filter.Match(doc) {
+		if filter != nil && !filter.Match(doc) {
+			c.FilterRejected++
 			for i := range terms {
 				if terms[i].it.DocID() == doc {
 					terms[i].it.Next()

@@ -234,7 +234,7 @@ func TestPrunedSearchSciFactTrain(t *testing.T) {
 }
 
 func addCounters(a, b Counters) Counters {
-	return Counters{a.PostingsScored + b.PostingsScored, a.DocsScored + b.DocsScored, a.BlocksDecoded + b.BlocksDecoded, a.BlockMaxSkips + b.BlockMaxSkips}
+	return Counters{a.PostingsScored + b.PostingsScored, a.DocsScored + b.DocsScored, a.BlocksDecoded + b.BlocksDecoded, a.BlockMaxSkips + b.BlockMaxSkips, a.FilterRejected + b.FilterRejected}
 }
 
 func TestPrunedSearchEdgeCases(t *testing.T) {
