@@ -42,6 +42,8 @@ func main() {
 		err = buildCmd(os.Args[2:])
 	case "query":
 		err = queryCmd(os.Args[2:])
+	case "algos":
+		err = algosCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -52,7 +54,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: bench build|query [flags]")
+	fmt.Fprintln(os.Stderr, "usage: bench build|query|algos [flags]")
 	os.Exit(2)
 }
 
