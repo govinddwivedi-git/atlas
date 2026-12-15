@@ -26,10 +26,20 @@ type Bitset struct {
 func NewBitset(n int) *Bitset { return &Bitset{n: n, words: make([]uint64, (n+63)/64)} }
 
 // Len is the number of documents the set covers.
-func (b *Bitset) Len() int { return b.n }
+func (b *Bitset) Len() int {
+	if b == nil {
+		return 0
+	}
+	return b.n
+}
 
 // Count is the number of deleted documents.
-func (b *Bitset) Count() int { return b.count }
+func (b *Bitset) Count() int {
+	if b == nil {
+		return 0
+	}
+	return b.count
+}
 
 // Has reports whether document d is deleted. A nil set has none.
 func (b *Bitset) Has(d uint32) bool {
