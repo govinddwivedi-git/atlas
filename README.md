@@ -131,8 +131,8 @@ The output hash was identical across all 25 builds. The whole corpus fits in 12 
 estimated postings memory, so budgets of 16 MiB and up never spill; "heap growth" is a
 sampled `HeapAlloc` that includes uncollected garbage, so treat it as a rough
 guide only. At very small budgets the merge, not the budget, sets memory use: each
-open run file has a 64 KiB read buffer, which explains the 69 MiB at 991 runs.
-There is no multi-pass merge yet.
+open run file had a 64 KiB read buffer, which explained the 69 MiB at 991 runs. Phase 5 sized those
+buffers from the budget (see below). There is no multi-pass merge yet.
 
 ### Query latency, memory vs. mmap'd segment (`results/bench_query_20261215T113552Z.json`)
 
@@ -277,3 +277,78 @@ binds to 127.0.0.1 by default, has no authentication, and sets read/write timeou
 
 No retrieval-quality numbers are claimed for Phase 4: the work is about correctness of the parts, and none of it
 changes the SciFact results. Latency of the UI path was not benchmarked.
+
+## Phase 5: incremental updates and merging
+
+```
+go run ./cmd/crawl -seed http://localhost:8000/ -allow localhost:8000 -out site -update   # add to an existing site
+go run ./cmd/bench segments                                                               # multi-segment cost
+```
+
+**Model.** An index directory is a list of immutable segments plus, per segment, an optional *tombstone* file (a
+checksummed bitset of deleted documents). One `MANIFEST` names them all and is replaced atomically. `Index.Commit`
+writes a new segment and new tombstones and switches both with a single manifest rename, so an update (delete the old
+version, add the new one) is visible all at once or not at all. Readers take a `Snapshot`, which pins the segments and
+tombstones of one manifest generation by reference count; a segment that a commit or merge retires is closed and
+deleted only after the last snapshot using it is released (Windows cannot delete a mapped file anyway).
+
+**Reading several segments.** `MultiReader` gives the segments one DocID space, skips tombstoned postings, and
+implements the block-max interface (list bounds are the max/min over segments, `ShallowAdvance` goes to the right
+segment), so WAND and Block-Max WAND run unchanged. Statistics (document count, total length, DF) *include deleted
+documents until a merge*, as Lucene does, so scores before a merge can differ slightly from a fresh build of the live
+documents; after a merge they are identical.
+
+**Merging.** `MergeSegments` k-way merges the term dictionaries, renumbers surviving documents and drops deleted ones.
+Its output is byte-for-byte the segment a fresh build of the surviving documents produces (tested on random corpora with
+0-90% deleted). The tiered policy (`ChooseMerge`, a pure function) merges 4 adjacent segments of the same size tier, and
+rewrites any segment more than 30% deleted. Simulating 2000 equal flushes: at most 15 segments at any time and a write
+amplification of 5.4 (each document is rewritten about 4.4 times on average). A merge holds the writer lock, so updates
+wait for it; searches do not.
+
+**Crawl updates.** `cmd/crawl -update` skips pages whose title and text are unchanged, stores changed pages as new
+`docs.dat` records, and `site.Update` indexes just those: one new segment plus tombstones for the replaced versions, one
+atomic commit, then tiered merging and a PageRank recomputation over the live pages. Pages a later crawl does not reach
+are **not** deleted (absence from a crawl is not evidence a page is gone). The site must be restarted to see an update
+(the index is live-updatable; the spelling dictionaries are built at startup).
+
+### Results
+
+Correctness (all in `go test -race ./internal/index`):
+
+- search over N segments = search over one index (bit-identical scores) for Exhaustive, WAND and Block-Max WAND;
+  with deletions, = the full index minus deleted documents; after a merge, = a fresh build of the live documents.
+- 6 random-operation sequences (add, delete, update, merge) match a plain-map model after every step and after reopen.
+- The process is killed at 6 points of a commit and 6 of a merge (child process, `os.Exit` skips all cleanup); the
+  reopened index equals exactly the old or the new state, the directory holds no garbage and stays writable.
+- Readers run concurrently with commits and merges under `-race`.
+- Mutations that break the multi-reader or the commit logic (wrong base offset, ignoring tombstones, overshooting block
+  ends, losing deletes, not retiring segments, no duplicate-ID check) are each caught by a test.
+
+Query cost of reading several segments (`results/bench_segments_20261216T130454Z.json`; SciFact train queries,
+5,183 docs, WAND k=10, single thread, warm cache, AC power, i5-1135G7, 5 passes, hits identical for every split):
+
+| Segments | p50 | p95 | p99 | Merge into 1 (median of 3) |
+|---|---|---|---|---|
+| 1 | 488 us | 1.57 ms | 2.49 ms | |
+| 2 | 568 us | 1.71 ms | 2.73 ms | 0.14 s |
+| 4 | 681 us | 1.90 ms | 2.89 ms | 0.16 s |
+| 8 | 908 us | 2.48 ms | 3.92 ms | 0.21 s |
+| 16 | 1.28 ms | 3.26 ms | 4.58 ms | 0.49 s |
+| 32 | 2.10 ms | 5.02 ms | 7.13 ms | 0.34 s |
+| 64 | 3.76 ms | 8.37 ms | 10.99 ms | 0.46 s |
+| 8 segments, 20% deleted | 868 us | 2.31 ms | 3.39 ms | |
+| ...after merging them | 422 us | 1.36 ms | 2.20 ms | 0.23 s |
+
+Latency grows roughly linearly with the segment count (about +60 us at p50 per extra segment here): every query
+touches every segment's dictionary. That is the price of cheap updates and the reason the policy merges. The merge times
+are noisy (the 16-segment merge took longer than the 32-segment one); only the order of magnitude should be read from
+them. Segments here are 80-5,000 documents, far smaller than a real deployment would flush.
+
+Memory of the build merge (`results/bench_build_20261216T125836Z.json`, same machine): with a 64 KiB budget (991 runs)
+the sampled heap growth fell from 72 MiB to 11 MiB after sizing run read buffers from the budget; output hashes are still
+identical for every budget. The wall times in that file are about 1.7x slower than the Phase 2 file (analysis alone took
+2.1 s instead of 1.2 s), although the machine was on AC at full clock, so **timings are not comparable between the two
+runs**; only the memory figure is claimed.
+
+Not done: documents are never deleted by the site unless replaced; merges are not throttled or run in the background;
+the tombstone-file name scheme leaves old tombstone files until the next commit removes them (recovery deletes strays).

@@ -1,0 +1,157 @@
+{
+  "time_utc": "2026-12-16T13:03:32Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "048467b06b6dc8ace843de78a65c224508468e82",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1450465872\\b001\\exe\\bench.exe",
+    "segments",
+    "-passes",
+    "5"
+  ],
+  "passes": 5,
+  "queries": 809,
+  "docs": 5183,
+  "per_query_clock": "QueryPerformanceCounter",
+  "all_split_counts_returned_identical_hits": true,
+  "rows": [
+    {
+      "label": "1 segments",
+      "segments": 1,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 625.4078615574781,
+        "p50_us": 487.5,
+        "p95_us": 1567.4,
+        "p99_us": 2488.1,
+        "max_us": 4583.6
+      }
+    },
+    {
+      "label": "2 segments",
+      "segments": 2,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 715.6636835599508,
+        "p50_us": 568.4,
+        "p95_us": 1709.2,
+        "p99_us": 2732.9,
+        "max_us": 28297.5
+      },
+      "merge_seconds_median": 0.1349218,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "4 segments",
+      "segments": 4,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 831.1684054388118,
+        "p50_us": 680.9,
+        "p95_us": 1895.6,
+        "p99_us": 2894.5,
+        "max_us": 6173
+      },
+      "merge_seconds_median": 0.1597604,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "8 segments",
+      "segments": 8,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 1099.9124845488268,
+        "p50_us": 907.6,
+        "p95_us": 2481.8,
+        "p99_us": 3914.8,
+        "max_us": 15051
+      },
+      "merge_seconds_median": 0.2072826,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "16 segments",
+      "segments": 16,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 1501.844573547593,
+        "p50_us": 1281.6,
+        "p95_us": 3256.6,
+        "p99_us": 4583.1,
+        "max_us": 7692.7
+      },
+      "merge_seconds_median": 0.493988,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "32 segments",
+      "segments": 32,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 2426.5408899876275,
+        "p50_us": 2101.5,
+        "p95_us": 5021.6,
+        "p99_us": 7127.4,
+        "max_us": 11579.3
+      },
+      "merge_seconds_median": 0.3414256,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "64 segments",
+      "segments": 64,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 4238.874709517926,
+        "p50_us": 3754.7,
+        "p95_us": 8365.3,
+        "p99_us": 10993.7,
+        "max_us": 74412.2
+      },
+      "merge_seconds_median": 0.4634368,
+      "merged_bytes": 2964309
+    },
+    {
+      "label": "8 segments, 20% deleted",
+      "segments": 8,
+      "deleted_percent": 20,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 1031.1261557478363,
+        "p50_us": 867.8,
+        "p95_us": 2311.6,
+        "p99_us": 3388,
+        "max_us": 5852.8
+      }
+    },
+    {
+      "label": "same, after merging (1 segment)",
+      "segments": 1,
+      "deleted_percent": 0,
+      "latency_wand_k10": {
+        "queries": 4045,
+        "mean_us": 542.9332014833133,
+        "p50_us": 422.2,
+        "p95_us": 1364.4,
+        "p99_us": 2201.6,
+        "max_us": 5098.5
+      },
+      "merge_seconds_median": 0.2285173,
+      "merged_bytes": 2408386
+    }
+  ],
+  "note": "Single thread, warm cache, WAND k=10 on SciFact train queries (tuning split). Per-query time covers statistics, scoring and top-k. Configurations run in rotating order each pass. merge_seconds is the median of 3 merges of the N segments into one, including fsync. The 20%-deleted row: documents chosen at random (fixed seed); its hits differ from the merged row by design (deleted documents still count in statistics until merged) so no equality is claimed there."
+}
