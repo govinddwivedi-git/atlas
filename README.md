@@ -450,6 +450,29 @@ Go GC on a shared laptop; they should not be read as service latency.
 **It has not been run**: k6 is not installed on the development machine and I did not install software unasked, so no k6
 number appears anywhere in this repository.
 
+## Demo: search real programming docs
+
+Crawls only the hosts and path prefixes named below (`-allow` + `-prefix`), obeys robots.txt (all three allow these
+paths), waits 1 s between requests to a host, and sends the user agent `AtlasBot/0.1 (learning project)`. The crawl took
+about 25 minutes. Crawled pages are **not** committed (`data/` is git-ignored); they belong to their publishers.
+
+```
+UA="AtlasBot/0.1 (learning project)"
+go run ./cmd/crawl -seed https://docs.python.org/3/ -allow docs.python.org -prefix https://docs.python.org/3/ \
+    -out data/demo-site -max-pages 400 -depth 3 -delay 1s -workers 2 -user-agent "$UA"
+go run ./cmd/crawl -update -seed https://go.dev/doc/,https://go.dev/blog/ -allow go.dev \
+    -prefix https://go.dev/doc/,https://go.dev/blog/ -out data/demo-site -max-pages 300 -depth 2 -delay 1s -workers 2 -user-agent "$UA"
+go run ./cmd/crawl -update -seed https://www.postgresql.org/docs/current/ -allow www.postgresql.org \
+    -prefix https://www.postgresql.org/docs/current/ -out data/demo-site -max-pages 400 -depth 3 -delay 1s -workers 2 -user-agent "$UA"
+go run ./cmd/atlas -site data/demo-site        # http://127.0.0.1:8080/
+```
+
+My run: 1,097 pages (399 Python docs, 299 go.dev, 399 PostgreSQL docs), a link graph of tens of thousands of edges, PageRank
+converged. The second and third crawls use the Phase 5 incremental path (`-update`: new segment, atomic commit).
+Queries worth trying: `garbage collector` (Python `gc`, Go GC guide and blog together), `vacuum autovacuum`,
+`"write ahead log"` (phrase), `asyncio event loop`, and the typo `garbage collectr` (did-you-mean). Relevance on this
+corpus has not been measured (no judgments exist); only SciFact is evaluated.
+
 ## License and data
 
 Code: MIT (see `LICENSE`). The SciFact dataset (BEIR) is downloaded by `cmd/fetchdata` and is **not** part of this
