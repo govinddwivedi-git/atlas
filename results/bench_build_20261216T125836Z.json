@@ -1,0 +1,235 @@
+{
+  "time_utc": "2026-12-16T12:56:37Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "b5e43dd3603cc5293ff0449823058bca7e7aea1b",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build931813624\\b001\\exe\\bench.exe",
+    "build",
+    "-reps",
+    "5"
+  ],
+  "dataset": "data\\scifact",
+  "docs": 5183,
+  "analyzer": {
+    "Identifiers": false,
+    "CamelCase": true
+  },
+  "reps": 5,
+  "analyze_only_median_seconds": 2.1194821,
+  "rows": [
+    {
+      "budget_bytes": 65536,
+      "samples": [
+        {
+          "seconds": 14.5364469,
+          "runs": 991,
+          "peak_estimate_bytes": 98797,
+          "heap_growth_max_bytes": 10857008,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 9.0531135,
+          "runs": 991,
+          "peak_estimate_bytes": 98797,
+          "heap_growth_max_bytes": 11389008,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 7.5470463,
+          "runs": 991,
+          "peak_estimate_bytes": 98797,
+          "heap_growth_max_bytes": 11216496,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 6.8510645,
+          "runs": 991,
+          "peak_estimate_bytes": 98797,
+          "heap_growth_max_bytes": 10731304,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 7.0139476,
+          "runs": 991,
+          "peak_estimate_bytes": 98797,
+          "heap_growth_max_bytes": 11231936,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        }
+      ],
+      "median_seconds": 7.5470463
+    },
+    {
+      "budget_bytes": 1048576,
+      "samples": [
+        {
+          "seconds": 2.6703223,
+          "runs": 28,
+          "peak_estimate_bytes": 1053857,
+          "heap_growth_max_bytes": 11904664,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.9130960999999997,
+          "runs": 28,
+          "peak_estimate_bytes": 1053857,
+          "heap_growth_max_bytes": 12885432,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 3.8190953,
+          "runs": 28,
+          "peak_estimate_bytes": 1053857,
+          "heap_growth_max_bytes": 11734152,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.3156379,
+          "runs": 28,
+          "peak_estimate_bytes": 1053857,
+          "heap_growth_max_bytes": 11915288,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.9885564000000002,
+          "runs": 28,
+          "peak_estimate_bytes": 1053857,
+          "heap_growth_max_bytes": 11452592,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        }
+      ],
+      "median_seconds": 2.9130960999999997
+    },
+    {
+      "budget_bytes": 16777216,
+      "samples": [
+        {
+          "seconds": 2.3910719,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39464296,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.8484918,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39330048,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.3240547,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 38345928,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.9293808,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39542424,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 3.6372318999999997,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39603120,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        }
+      ],
+      "median_seconds": 2.8484918
+    },
+    {
+      "budget_bytes": 67108864,
+      "samples": [
+        {
+          "seconds": 2.7521501,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39527256,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.5170744000000003,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39455544,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.8984995,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39312856,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 3.1411435,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39157704,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 3.7870635999999998,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 40060664,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        }
+      ],
+      "median_seconds": 2.8984995
+    },
+    {
+      "budget_bytes": 0,
+      "samples": [
+        {
+          "seconds": 4.6364029,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 41271104,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.1708299,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39593912,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.2724771,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39677384,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 3.8572639,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 39433920,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        },
+        {
+          "seconds": 2.9072834,
+          "runs": 1,
+          "peak_estimate_bytes": 12428941,
+          "heap_growth_max_bytes": 40090064,
+          "output_sha256": "867f1af68b4aad57ba713624ca900b34f7d94e2a0a0d885c50cf0b173fbfaeac"
+        }
+      ],
+      "median_seconds": 2.9072834
+    }
+  ],
+  "output_identical_across_budgets": true,
+  "note": "seconds = wall time of analyze + add + flush + merge + fsync into a fresh directory; peak_estimate is the builder's own accounting (8 B/posting, 4 B/position, 128 B+len per term); heap_growth_max is the largest runtime HeapAlloc seen by a 5 ms sampler above the level before the build, so it is a coarse lower bound that also counts GC garbage not yet collected."
+}
