@@ -1,4 +1,5 @@
-// k6 script for the Atlas coordinator. NOT RUN in this repository's history: k6
+// k6 script for the Atlas coordinator. Create queries.txt first: go run ./cmd/loadtest -dump-queries loadtest/queries.txt (it is derived from SciFact, so it is not committed).
+// Original note: NOT RUN in this repository's history: k6
 // was not installed on the development machine, so every load number in
 // BENCHMARKS.md comes from cmd/loadtest (a Go open-loop generator) instead.
 //

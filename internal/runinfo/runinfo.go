@@ -42,7 +42,7 @@ func Collect() Info {
 		Time: time.Now().UTC().Format(time.RFC3339), GoVersion: runtime.Version(),
 		GOOS: runtime.GOOS, GOARCH: runtime.GOARCH, NumCPU: runtime.NumCPU(),
 		CPUModel: cpu, PowerSource: powerSource(), RAMBytes: ram, GitCommit: commit, GitDirty: dirty,
-		CommandLine: os.Args,
+		CommandLine: scrubArgs(os.Args),
 	}
 }
 
@@ -172,4 +172,18 @@ func WriteReport(dir, prefix string, v any) (string, error) {
 		}
 		return path, werr
 	}
+}
+
+// scrubArgs keeps the command line reproducible without publishing where the
+// binary or its inputs sit on this machine: absolute paths shrink to their last
+// element (go run's temporary executable becomes "bench.exe").
+func scrubArgs(args []string) []string {
+	out := make([]string, len(args))
+	for i, a := range args {
+		if filepath.IsAbs(a) {
+			a = filepath.Base(a)
+		}
+		out[i] = a
+	}
+	return out
 }

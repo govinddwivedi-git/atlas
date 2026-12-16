@@ -7,6 +7,18 @@ rather than taken from a search library.
 
 **Status:** Phases 0-7 complete: BM25 and SciFact evaluation, on-disk segments, WAND / Block-Max WAND / phrases, crawler, PageRank, spelling, UI, incremental updates with tombstones and tiered merging, sharding with a coordinator, replicas and a cache, and load tests. Phase 8 (hybrid/semantic search, optional) was not started. Measurements are in [BENCHMARKS.md](BENCHMARKS.md); known limitations are stated in each phase's section.
 
+## Highlights
+
+- **From scratch:** analyzer, inverted index, compressed on-disk format with block headers, SPIMI builder, BM25, WAND and
+  Block-Max WAND, phrase queries, tombstones, segment merging, sharding with exact global scoring. Only HTML parsing,
+  robots.txt, stemming and mmap use libraries.
+- **Verified, not assumed:** the pruned algorithms, the multi-segment reader, the merge and the sharded coordinator are all
+  tested to return bit-identical results to a plain scan or a single index; crash-safety is tested by killing a child
+  process at every step of a commit; fuzz tests cover the file parsers.
+- **Measured honestly:** SciFact NDCG@10 0.692 on the test split (one frozen run); every performance number comes from a
+  script in this repo with the machine recorded, including the cases where the "faster" design is slower on this data
+  (see [BENCHMARKS.md](BENCHMARKS.md)).
+
 ## Requirements
 
 - Go 1.26 or newer.
@@ -437,3 +449,8 @@ Go GC on a shared laptop; they should not be read as service latency.
 `loadtest/search.k6.js` is a k6 script for the same open-loop pattern (constant-arrival-rate) with `loadtest/queries.txt`.
 **It has not been run**: k6 is not installed on the development machine and I did not install software unasked, so no k6
 number appears anywhere in this repository.
+
+## License and data
+
+Code: MIT (see `LICENSE`). The SciFact dataset (BEIR) is downloaded by `cmd/fetchdata` and is **not** part of this
+repository; it is covered by its own terms, which you should read before reuse. `testdata/` holds a small hand-made fixture.
