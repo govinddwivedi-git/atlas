@@ -10,7 +10,7 @@
   "git_commit": "b6262579a1b1ad3a495edd2dc3e404359896079b",
   "git_dirty": false,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1327238456\\b001\\exe\\bench.exe",
+    "bench.exe",
     "cluster",
     "-seconds",
     "5"

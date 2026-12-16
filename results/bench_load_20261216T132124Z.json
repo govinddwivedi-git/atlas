@@ -10,7 +10,7 @@
   "git_commit": "349866699db0a602f3d20eedec3ba1b44bcdd18a",
   "git_dirty": false,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\go-build\\ba\\ba7ef2fd8484c1ca793822e79becb3b29a77ccd1c0621a7a297570e5eaa3b2e9-d\\loadtest.exe"
+    "loadtest.exe"
   ],
   "step_duration": "8s",
   "distinct_queries": 809,

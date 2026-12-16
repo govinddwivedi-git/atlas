@@ -9,7 +9,7 @@
   "git_commit": "dd0cc311268a43c225eb5c8b2de84ca65007fb68",
   "git_dirty": false,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1338716980\\b001\\exe\\bench.exe",
+    "bench.exe",
     "query",
     "-beir",
     "data/scifact",

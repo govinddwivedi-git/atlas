@@ -17,7 +17,7 @@
     },
     "dataset_archive_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
     "command_line": [
-      "C:\\Users\\hp\\AppData\\Local\\go-build\\8a\\8a7243d50f8ad5cfe0bbfd3425a98efeaeea09843acd5988f569bef254e5c5e3-d\\eval.exe",
+      "eval.exe",
       "-split",
       "train",
       "-identifiers",

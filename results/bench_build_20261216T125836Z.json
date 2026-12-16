@@ -10,7 +10,7 @@
   "git_commit": "b5e43dd3603cc5293ff0449823058bca7e7aea1b",
   "git_dirty": false,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build931813624\\b001\\exe\\bench.exe",
+    "bench.exe",
     "build",
     "-reps",
     "5"

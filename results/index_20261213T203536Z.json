@@ -9,7 +9,7 @@
   "git_commit": "734f7e875df22c319c5ce0bc71b60f19ea818f1c",
   "git_dirty": true,
   "command_line": [
-    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1919481835\\b001\\exe\\indexer.exe",
+    "indexer.exe",
     "-beir",
     "data/scifact",
     "-index",
