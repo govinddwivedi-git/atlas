@@ -43,9 +43,10 @@ var DefaultOptions = Options{
 type Site struct {
 	opts   Options
 	docs   *docstore.Store
-	seg    *index.Segment
+	ix     *index.Index
 	an     *analysis.Analyzer
-	pr     []float64 // raw PageRank per doc
+	latest map[string]uint32  // URL -> newest docs.dat record
+	pr     map[string]float64 // raw PageRank per URL
 	prMax  float64
 	spell  *suggest.Speller
 	words  *suggest.Completer
@@ -65,29 +66,28 @@ func Open(dir string, opts Options) (*Site, error) {
 	if s.docs, err = docstore.Open(filepath.Join(dir, docsFile)); err != nil {
 		return nil, err
 	}
-	m, err := index.RecoverIndex(filepath.Join(dir, indexDir))
-	if err != nil {
+	if s.ix, err = index.OpenIndex(filepath.Join(dir, indexDir), true); err != nil {
 		return nil, err
 	}
-	if len(m.Segments) != 1 {
-		return nil, fmt.Errorf("site: index has %d segments; expected 1 (run the build step)", len(m.Segments))
-	}
-	if s.seg, err = index.OpenSegment(filepath.Join(dir, indexDir, m.Segments[0]), true); err != nil {
-		return nil, err
-	}
-	ao := s.seg.Meta().Analyzer
+	snap := s.ix.Snapshot()
+	ao := snap.Analyzer()
+	live := snap.Reader().NumLive()
+	snap.Release()
 	if ao == nil {
 		return nil, errors.New("site: index does not record its analyzer")
 	}
 	s.an = analysis.New(*ao)
-	if s.seg.NumDocs() != s.docs.Len() {
-		return nil, fmt.Errorf("site: index has %d documents, store %d: rebuild the index", s.seg.NumDocs(), s.docs.Len())
+	if s.latest, err = latestByURL(s.docs); err != nil {
+		return nil, err
+	}
+	if live != len(s.latest) {
+		return nil, fmt.Errorf("site: index has %d live documents, store %d distinct pages: run the build or update step", live, len(s.latest))
 	}
 	b, err := os.ReadFile(filepath.Join(dir, pagerankFile))
 	if err != nil {
 		return nil, err
 	}
-	if err := json.Unmarshal(b, &s.pr); err != nil || len(s.pr) != s.docs.Len() {
+	if err := json.Unmarshal(b, &s.pr); err != nil || len(s.pr) != len(s.latest) {
 		return nil, fmt.Errorf("site: %s does not match the document store (%v)", pagerankFile, err)
 	}
 	for _, v := range s.pr {
@@ -97,8 +97,8 @@ func Open(dir string, opts Options) (*Site, error) {
 	// Spelling and completion data come from the stored text.
 	freq := map[string]int{}
 	var titles []suggest.Entry
-	for id := 0; id < s.docs.Len(); id++ {
-		d, err := s.docs.Get(uint32(id))
+	for _, id := range sortedIDs(s.latest) {
+		d, err := s.docs.Get(id)
 		if err != nil {
 			return nil, err
 		}
@@ -106,7 +106,7 @@ func Open(dir string, opts Options) (*Site, error) {
 			freq[w]++
 		}
 		if t := strings.TrimSpace(d.Title); t != "" {
-			titles = append(titles, suggest.Entry{Text: t, Weight: 1 + s.prNorm(id)})
+			titles = append(titles, suggest.Entry{Text: t, Weight: 1 + s.prNorm(d.URL)})
 		}
 	}
 	s.spell = suggest.NewSpeller(freq)
@@ -123,8 +123,8 @@ func Open(dir string, opts Options) (*Site, error) {
 // Close releases the files.
 func (s *Site) Close() error {
 	var err error
-	if s.seg != nil {
-		err = s.seg.Close()
+	if s.ix != nil {
+		err = s.ix.Close()
 	}
 	if s.docs != nil {
 		if e := s.docs.Close(); err == nil {
@@ -135,13 +135,13 @@ func (s *Site) Close() error {
 }
 
 // NumDocs is the number of indexed pages.
-func (s *Site) NumDocs() int { return s.docs.Len() }
+func (s *Site) NumDocs() int { return len(s.latest) }
 
-func (s *Site) prNorm(id int) float64 {
+func (s *Site) prNorm(url string) float64 {
 	if s.prMax == 0 {
 		return 0
 	}
-	return s.pr[id] / s.prMax
+	return s.pr[url] / s.prMax
 }
 
 // Hit is one search result.
@@ -179,7 +179,10 @@ func (s *Site) Search(text string, k int) (Response, error) {
 		resp.DidYouMean = fixed
 	}
 
-	q := search.NewQuery(s.seg, s.an, text)
+	snap := s.ix.Snapshot()
+	defer snap.Release()
+	rd := snap.Reader()
+	q := search.NewQuery(rd, s.an, text)
 	if len(q.Keys) == 0 {
 		resp.TookMicros = time.Since(start).Microseconds()
 		return resp, nil
@@ -188,17 +191,17 @@ func (s *Site) Search(text string, k int) (Response, error) {
 	if s.opts.PageRankWeight > 0 {
 		fetch = max(k, s.opts.Rerank)
 	}
-	st := search.CollectStats(s.seg, q.Keys)
-	res := search.Run(s.opts.Algorithm, s.seg, st, s.opts.Params, q, fetch)
+	st := search.CollectStats(rd, q.Keys)
+	res := search.Run(s.opts.Algorithm, rd, st, s.opts.Params, q, fetch)
 	resp.Candidates = res.Counters.DocsScored
 
 	hits := make([]Hit, 0, len(res.Hits))
 	for _, h := range res.Hits {
 		final := h.Score
 		if s.opts.PageRankWeight > 0 {
-			final = h.Score * (1 + s.opts.PageRankWeight*s.prNorm(int(h.Doc)))
+			final = h.Score * (1 + s.opts.PageRankWeight*s.prNorm(h.ExtID))
 		}
-		hits = append(hits, Hit{ID: uint32(h.Doc), URL: h.ExtID, Score: final, BM25: h.Score, PageRank: s.pr[h.Doc]})
+		hits = append(hits, Hit{ID: s.latest[h.ExtID], URL: h.ExtID, Score: final, BM25: h.Score, PageRank: s.pr[h.ExtID]})
 	}
 	sort.SliceStable(hits, func(i, j int) bool {
 		if hits[i].Score != hits[j].Score {
@@ -227,7 +230,7 @@ func (s *Site) Search(text string, k int) (Response, error) {
 	}
 	resp.Hits = hits
 	resp.TookMicros = time.Since(start).Microseconds()
-	return resp, s.seg.Err()
+	return resp, rd.Err()
 }
 
 // Suggest completes what the user is typing: up to 3 page titles that start

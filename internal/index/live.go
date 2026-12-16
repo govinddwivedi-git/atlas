@@ -3,6 +3,7 @@ package index
 import (
 	"errors"
 	"fmt"
+	"github.com/govinddwivedi-git/atlas/internal/analysis"
 	"os"
 	"path/filepath"
 	"sync"
@@ -407,4 +408,16 @@ func (ix *Index) swap(old, st *state) {
 	ix.refState(st)
 	ix.cur = st
 	ix.unrefHandles(old.handles)
+}
+
+// Analyzer returns the analyzer options recorded in the snapshot's segments
+// (all segments agree: merging refuses otherwise). Nil if there are no
+// segments or the writer did not record them.
+func (s *Snapshot) Analyzer() *analysis.Options {
+	for _, h := range s.st.handles {
+		if a := h.seg.Meta().Analyzer; a != nil {
+			return a
+		}
+	}
+	return nil
 }

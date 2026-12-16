@@ -32,7 +32,8 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("crawl", flag.ContinueOnError)
 	seeds := fs.String("seed", "", "comma-separated start URLs (required)")
 	allow := fs.String("allow", "", "comma-separated hosts that may be fetched, e.g. localhost:8000 (required)")
-	out := fs.String("out", "site", "output directory (must not already hold documents)")
+	out := fs.String("out", "site", "output directory (must not already hold documents unless -update)")
+	update := fs.Bool("update", false, "add to an existing site: skip unchanged pages, replace changed ones, add new ones")
 	maxPages := fs.Int("max-pages", 100, "stop after this many stored-or-duplicate pages")
 	depth := fs.Int("depth", 2, "link hops from a seed")
 	delay := fs.Duration("delay", time.Second, "minimum gap between requests to one host")
@@ -47,7 +48,11 @@ func run(args []string) error {
 		return fmt.Errorf("-seed and -allow are required: the crawler only fetches hosts it is told to")
 	}
 
-	rec, err := site.NewRecorder(*out)
+	newRec := site.NewRecorder
+	if *update {
+		newRec = site.NewUpdateRecorder
+	}
+	rec, err := newRec(*out)
 	if err != nil {
 		return err
 	}
@@ -62,12 +67,21 @@ func run(args []string) error {
 	if err := rec.Close(); err != nil {
 		return err
 	}
-	fmt.Printf("crawled in %.1fs: %d pages fetched, %d stored, %d near-duplicates, %d empty\n",
-		time.Since(start).Seconds(), st.Fetched, rec.Stats.Stored, rec.Stats.Duplicates, rec.Stats.Empty)
+	fmt.Printf("crawled in %.1fs: %d pages fetched, %d new, %d changed, %d unchanged, %d near-duplicates, %d empty\n",
+		time.Since(start).Seconds(), st.Fetched, rec.Stats.Stored, rec.Stats.Updated, rec.Stats.Unchanged, rec.Stats.Duplicates, rec.Stats.Empty)
 	fmt.Printf("skipped: %d disallowed by robots.txt, %d off-list links, %d non-HTML, %d too large, %d noindex, %d errors\n",
 		st.Disallowed, st.OffList, st.NonHTML, st.TooLarge, st.NoIndex, st.HTTPErrors)
 	if crawlErr != nil && ctx.Err() == nil {
 		return crawlErr
+	}
+	if *update {
+		info, err := site.Update(*out, 64<<20)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("updated index: %d pages added (%d replaced older versions), %d merges; %d live pages; PageRank in %d iterations\n",
+			info.Added, info.Replaced, info.Merges, info.Docs, info.PageRankIts)
+		return nil
 	}
 	if rec.Stats.Stored == 0 {
 		return fmt.Errorf("nothing was stored; not building an index")
