@@ -33,17 +33,22 @@ import (
 // Config controls a crawl.
 type Config struct {
 	Seeds        []string
-	AllowedHosts []string      // host or host:port, exactly as it appears in URLs; required
-	UserAgent    string        // sent with every request and used to select robots.txt rules
-	MaxPages     int           // stop after this many pages were delivered (0 = 100)
-	MaxDepth     int           // links followed this many hops from a seed (0 = seeds only)
-	Delay        time.Duration // minimum gap between requests to one host
-	MaxDelay     time.Duration // cap on a robots.txt Crawl-delay (0 = 10s)
-	Workers      int           // concurrent requests across hosts (0 = 4)
-	MaxBody      int64         // bytes per page (0 = 2 MiB); larger pages are skipped
-	Timeout      time.Duration // per request (0 = 15s)
-	MaxRedirects int           // 0 = 5
-	Client       *http.Client  // optional, for tests
+	AllowedHosts []string // host or host:port, exactly as it appears in URLs; required
+	// AllowedPrefixes, if set, further restricts fetching to URLs that start
+	// with one of these (after normalization), e.g. "https://docs.python.org/3/".
+	// Links and redirects outside them are not requested. A seed outside them is
+	// also not requested.
+	AllowedPrefixes []string
+	UserAgent       string        // sent with every request and used to select robots.txt rules
+	MaxPages        int           // stop after this many pages were delivered (0 = 100)
+	MaxDepth        int           // links followed this many hops from a seed (0 = seeds only)
+	Delay           time.Duration // minimum gap between requests to one host
+	MaxDelay        time.Duration // cap on a robots.txt Crawl-delay (0 = 10s)
+	Workers         int           // concurrent requests across hosts (0 = 4)
+	MaxBody         int64         // bytes per page (0 = 2 MiB); larger pages are skipped
+	Timeout         time.Duration // per request (0 = 15s)
+	MaxRedirects    int           // 0 = 5
+	Client          *http.Client  // optional, for tests
 	// OnPage receives every successfully fetched HTML page, one at a time, in
 	// the order they finish. Returning an error stops the crawl.
 	OnPage func(*Page) error
@@ -167,6 +172,10 @@ func (c *crawler) enqueue(raw string, depth, redirects int) {
 		c.stats.OffList++
 		return
 	}
+	if len(c.cfg.AllowedPrefixes) > 0 && !c.prefixOK(norm) {
+		c.stats.OffList++
+		return
+	}
 	if c.seen[norm] {
 		c.stats.Duplicates++
 		return
@@ -175,6 +184,15 @@ func (c *crawler) enqueue(raw string, depth, redirects int) {
 	h := c.host(nu.Host)
 	h.queue = append(h.queue, job{url: norm, host: nu.Host, depth: depth, redirects: redirects})
 	c.queued++
+}
+
+func (c *crawler) prefixOK(norm string) bool {
+	for _, p := range c.cfg.AllowedPrefixes {
+		if strings.HasPrefix(norm, p) {
+			return true
+		}
+	}
+	return false
 }
 
 func (c *crawler) host(name string) *hostState {

@@ -32,6 +32,7 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("crawl", flag.ContinueOnError)
 	seeds := fs.String("seed", "", "comma-separated start URLs (required)")
 	allow := fs.String("allow", "", "comma-separated hosts that may be fetched, e.g. localhost:8000 (required)")
+	prefixes := fs.String("prefix", "", "comma-separated URL prefixes; if set, only URLs starting with one are fetched (e.g. https://docs.python.org/3/)")
 	out := fs.String("out", "site", "output directory (must not already hold documents unless -update)")
 	update := fs.Bool("update", false, "add to an existing site: skip unchanged pages, replace changed ones, add new ones")
 	maxPages := fs.Int("max-pages", 100, "stop after this many stored-or-duplicate pages")
@@ -60,7 +61,7 @@ func run(args []string) error {
 	defer stop()
 	start := time.Now()
 	st, crawlErr := crawl.Run(ctx, crawl.Config{
-		Seeds: split(*seeds), AllowedHosts: split(*allow), UserAgent: *ua,
+		Seeds: split(*seeds), AllowedHosts: split(*allow), AllowedPrefixes: split(*prefixes), UserAgent: *ua,
 		MaxPages: *maxPages, MaxDepth: *depth, Delay: *delay, Workers: *workers,
 		OnPage: rec.OnPage,
 	})

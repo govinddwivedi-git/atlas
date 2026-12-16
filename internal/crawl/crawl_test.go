@@ -357,3 +357,31 @@ func TestOnPageErrorStopsTheCrawl(t *testing.T) {
 		t.Errorf("err %v", err)
 	}
 }
+
+func TestAllowedPrefixesRestrictPaths(t *testing.T) {
+	s := newSite(t, map[string]http.HandlerFunc{
+		"/robots.txt":   text(""),
+		"/docs/":        root2(htmlPage("Docs", `<a href="/docs/a">a</a> <a href="/blog/x">blog</a> <a href="/docs-other/y">lookalike</a> <a href="/docs/r">redirect</a>`)),
+		"/docs/a":       htmlPage("A", `a`),
+		"/docs/r":       func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/blog/x", http.StatusFound) },
+		"/blog/x":       htmlPage("Blog", `blog`),
+		"/docs-other/y": htmlPage("Other", `y`),
+	})
+	st, col := run(t, Config{Seeds: []string{s.URL + "/docs/", s.URL + "/blog/x"}, AllowedHosts: []string{s.host()},
+		AllowedPrefixes: []string{s.URL + "/docs/"}, MaxDepth: 3})
+	want := []string{s.URL + "/docs/", s.URL + "/docs/a"}
+	if got := col.urls(); strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("fetched %v, want %v", got, want)
+	}
+	for _, h := range s.hitList() {
+		if strings.HasPrefix(h, "/blog") || strings.HasPrefix(h, "/docs-other") {
+			t.Errorf("requested %s outside the prefix", h)
+		}
+	}
+	if st.OffList < 3 {
+		t.Errorf("stats %+v", st)
+	}
+}
+
+// root2 serves the page at exactly the pattern path.
+func root2(h http.HandlerFunc) http.HandlerFunc { return h }
