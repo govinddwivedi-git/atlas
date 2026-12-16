@@ -95,6 +95,7 @@ func runCoord(args []string) error {
 	timeout := fs.Duration("timeout", 2*time.Second, "per-RPC timeout")
 	cacheSize := fs.Int("cache", 1024, "cached queries (0 disables)")
 	ttl := fs.Duration("cache-ttl", 30*time.Second, "cache entry lifetime")
+	maxInflight := fs.Int("max-inflight", 0, "reject searches with 503 beyond this many running at once (0 = unlimited)")
 	partial := fs.Bool("allow-partial", false, "answer from the shards that respond when one is unavailable")
 	fs.Parse(args)
 	var cfgShards [][]string
@@ -109,7 +110,7 @@ func runCoord(args []string) error {
 			cfgShards = append(cfgShards, reps)
 		}
 	}
-	co, err := cluster.NewCoordinator(cluster.Config{Shards: cfgShards, Algo: *algo, Timeout: *timeout, CacheSize: *cacheSize, CacheTTL: *ttl, AllowPartial: *partial})
+	co, err := cluster.NewCoordinator(cluster.Config{Shards: cfgShards, Algo: *algo, Timeout: *timeout, CacheSize: *cacheSize, CacheTTL: *ttl, AllowPartial: *partial, MaxInflight: *maxInflight})
 	if err != nil {
 		return err
 	}

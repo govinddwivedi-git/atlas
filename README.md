@@ -352,3 +352,86 @@ runs**; only the memory figure is claimed.
 
 Not done: documents are never deleted by the site unless replaced; merges are not throttled or run in the background;
 the tombstone-file name scheme leaves old tombstone files until the next commit removes them (recovery deletes strays).
+
+## Phase 6: shards, coordinator, replicas, cache
+
+```
+go run ./cmd/cluster shard -dir data/s0 -addr 127.0.0.1:9000          # one process per shard replica
+go run ./cmd/cluster coord -shards "http://127.0.0.1:9000;http://127.0.0.1:9001,http://127.0.0.1:9002" -addr 127.0.0.1:8080
+go run ./cmd/cluster load  -coord http://127.0.0.1:8080 -beir data/scifact
+curl "http://127.0.0.1:8080/search?q=garbage+collector&k=5"
+```
+
+`-shards` lists shards separated by `;` and a shard's replicas by `,`. Shards and coordinator speak HTTP/JSON from the
+standard library (no gRPC: it would add a dependency and code generation for no behavioural gain at this size).
+
+**Documents** are routed to a shard by FNV hash of the external ID. Each shard is a live index (Phase 5) with its own
+segments, merging and crash safety. A write (`POST /write`: upserts and deletes) goes to every replica of each affected
+shard as one atomic commit; an upsert is "delete the old ID + add the new segment" in a single manifest write.
+
+**Scoring is the hard part.** BM25 needs collection statistics; per-shard statistics would score the same document
+differently depending on its shard. So a query is two rounds: every shard reports its statistics for the query terms,
+the coordinator sums them, and each shard scores its documents *with the global statistics* and returns its top k;
+the coordinator merges by (score desc, ID asc). Each document is then scored by exactly the same float operations as on
+one index, so the merged answer is **bit-identical** to a single index: tested for 1, 2, 3 and 5 shards, all three
+algorithms, with phrase queries, at several k (`go test ./internal/cluster`; `bench cluster` also checks 100 SciFact
+queries on 1/2/4/8 shards before timing anything).
+
+**Replicas and failures.** Reads go round-robin over a shard's replicas; a replica that errors or exceeds the per-RPC
+timeout is skipped for a few seconds and the next replica is tried (tested: closed server, HTTP 500, 2 s delay with a
+150 ms timeout). If a whole shard is unreachable the query fails, or with `-allow-partial` returns the other shards'
+results flagged `partial` (tested: no result from the missing shard is invented). A write that fails on one replica
+marks that replica *stale*: it is never read again until restart and re-sync. **There is no replication log**, so
+re-syncing means copying a healthy replica's directory; this is the main limitation of the replication design.
+Replicas apply identical commits in identical order, so their segment layouts and (deleted-document-inclusive)
+statistics match.
+
+**Cache.** An LRU with TTL at the coordinator, keyed by (query text, k, algorithm). Entries are tagged with an *epoch*
+that advances on every write through the coordinator and whenever any replica reports a different index generation, so
+a write invalidates without scanning (`CheckGenerations`, run every 2 s by `cmd/cluster coord`, catches changes made
+behind its back: staleness is bounded by that interval plus the TTL). Identical concurrent queries share one execution.
+`-max-inflight N` sheds load with HTTP 503 + `Retry-After` instead of queueing without bound (unit-tested; **not** used
+in the load test below, which therefore shows what unbounded queueing does).
+
+### Results (`results/bench_cluster_20261216T131520Z.json`, AC power, i5-1135G7)
+
+SciFact (5,183 docs), train queries, k=10, one process, loopback HTTP, one segment per shard, hits identical to a single
+index. Sequential = one client; 16 clients = closed loop for 5 s; cached = 4096-entry cache, Zipf(1.1) popular queries.
+
+| Shards | Sequential p50 | p99 | Queries/s (16 clients) | Cached p50 (hit ratio) |
+|---|---|---|---|---|
+| 1 | 1.09 ms | 3.26 ms | 2,766 | 1 us (0.88) |
+| 2 | 1.42 ms | 5.84 ms | 1,334 | 1 us (0.88) |
+| 4 | 1.52 ms | 5.10 ms | 858 | 2 us (0.88) |
+| 8 | 2.08 ms | 6.35 ms | 496 | 2 us (0.88) |
+
+**More shards is slower here, and I expected that:** the whole index is 3 MB and a query's work on one shard is
+microseconds, so each extra shard adds two RPC rounds and goroutines competing for the same 8 threads while saving
+nothing. Sharding buys capacity (data larger than one machine, more cores working on one query) that this data set
+cannot show. The cache turns repeated queries into microsecond lookups; the 0.88 hit ratio is a property of the Zipf
+query mix I chose, not a measured property of real traffic.
+
+## Phase 7: load tests and documentation
+
+`go run ./cmd/loadtest` starts real shard and coordinator processes on loopback, loads SciFact through the
+coordinator, and offers load **open-loop**: requests are scheduled at a fixed rate and each latency is measured from the
+scheduled time, so queueing delay is counted (a closed-loop client would stop sending exactly when the server struggles
+and under-report latency). It stops only the processes it started, by handle. Full tables are in
+[BENCHMARKS.md](BENCHMARKS.md) (generated from `results/` by `scripts/gen_benchmarks.py`). Summary
+(`results/bench_load_20261216T132124Z.json`; 8 s per step, one run per step, load generator + coordinator + shards on
+one laptop):
+
+| Configuration | Sustained without errors | What happened beyond that |
+|---|---|---|
+| 1 shard, no cache | 1,500 qps offered, p50 4.7 ms, p99 176 ms | still keeping up but queueing builds (p95 29 ms) |
+| 4 shards, no cache | 300 qps (p99 10 ms) | at 600 qps offered it achieved 482 with 303 timeouts (10 s) and p95 3.2 s; at 1,000+ qps it collapsed (p50 1.7-2.9 s, thousands of errors/drops) |
+| 4 shards, cache on (Zipf mix) | 1,500 qps offered, p50 0.4 ms, p99 112 ms | tail from garbage collection and the generator, not saturation |
+
+The 4-shard collapse is a real finding: with no admission control the coordinator accepts work faster than two RPC
+rounds per shard can drain it, queues grow, and latency becomes the timeout. `-max-inflight` exists for that reason but
+was not part of this measurement. The tails of the cached run (p99 112 ms at 1,500 qps) show the load generator and the
+Go GC on a shared laptop; they should not be read as service latency.
+
+`loadtest/search.k6.js` is a k6 script for the same open-loop pattern (constant-arrival-rate) with `loadtest/queries.txt`.
+**It has not been run**: k6 is not installed on the development machine and I did not install software unasked, so no k6
+number appears anywhere in this repository.

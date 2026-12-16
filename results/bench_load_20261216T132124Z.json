@@ -1,0 +1,210 @@
+{
+  "time_utc": "2026-12-16T13:18:55Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "349866699db0a602f3d20eedec3ba1b44bcdd18a",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\go-build\\ba\\ba7ef2fd8484c1ca793822e79becb3b29a77ccd1c0621a7a297570e5eaa3b2e9-d\\loadtest.exe"
+  ],
+  "step_duration": "8s",
+  "distinct_queries": 809,
+  "query_mix": "SciFact train queries (tuning split), Zipf(1.1) popularity, k=10",
+  "configs": [
+    {
+      "name": "1x1:nocache",
+      "shards": 1,
+      "replicas": 1,
+      "cache": false,
+      "steps": [
+        {
+          "offered_qps": 100,
+          "achieved_qps": 100.09330071909905,
+          "requests": 800,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 2.67,
+          "p95_ms": 5.503,
+          "p99_ms": 7.634,
+          "max_ms": 10.209
+        },
+        {
+          "offered_qps": 300,
+          "achieved_qps": 300.0103053539889,
+          "requests": 2400,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 1.983,
+          "p95_ms": 3.902,
+          "p99_ms": 6.273,
+          "max_ms": 59.518
+        },
+        {
+          "offered_qps": 600,
+          "achieved_qps": 600.0310291045926,
+          "requests": 4800,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 1.92,
+          "p95_ms": 4.71,
+          "p99_ms": 37.387,
+          "max_ms": 121.313
+        },
+        {
+          "offered_qps": 1000,
+          "achieved_qps": 999.7874826732143,
+          "requests": 8000,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 2.162,
+          "p95_ms": 4.308,
+          "p99_ms": 5.784,
+          "max_ms": 11.285
+        },
+        {
+          "offered_qps": 1500,
+          "achieved_qps": 1499.5756388389038,
+          "requests": 12000,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 4.675,
+          "p95_ms": 29.271,
+          "p99_ms": 175.5,
+          "max_ms": 419.724
+        }
+      ]
+    },
+    {
+      "name": "4x1:nocache",
+      "shards": 4,
+      "replicas": 1,
+      "cache": false,
+      "steps": [
+        {
+          "offered_qps": 100,
+          "achieved_qps": 100.08592126125475,
+          "requests": 800,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 2.224,
+          "p95_ms": 4.243,
+          "p99_ms": 6.029,
+          "max_ms": 53.597
+        },
+        {
+          "offered_qps": 300,
+          "achieved_qps": 300.0578924196187,
+          "requests": 2400,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 2.022,
+          "p95_ms": 4.908,
+          "p99_ms": 10.382,
+          "max_ms": 32.133
+        },
+        {
+          "offered_qps": 600,
+          "achieved_qps": 481.700826167797,
+          "requests": 4800,
+          "errors": 303,
+          "dropped_client_overload": 0,
+          "p50_ms": 22.692,
+          "p95_ms": 3163.91,
+          "p99_ms": 3649.606,
+          "max_ms": 4244.132
+        },
+        {
+          "offered_qps": 1000,
+          "achieved_qps": 439.5428848111033,
+          "requests": 8000,
+          "errors": 1033,
+          "dropped_client_overload": 1923,
+          "p50_ms": 1696.381,
+          "p95_ms": 9362.317,
+          "p99_ms": 10038.858,
+          "max_ms": 10562.891
+        },
+        {
+          "offered_qps": 1500,
+          "achieved_qps": 378.33103237060624,
+          "requests": 12000,
+          "errors": 1524,
+          "dropped_client_overload": 6185,
+          "p50_ms": 2869.709,
+          "p95_ms": 3600.049,
+          "p99_ms": 10459.143,
+          "max_ms": 10524.629
+        }
+      ]
+    },
+    {
+      "name": "4x1:cache",
+      "shards": 4,
+      "replicas": 1,
+      "cache": true,
+      "steps": [
+        {
+          "offered_qps": 100,
+          "achieved_qps": 100.11587661849516,
+          "requests": 800,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 1.12,
+          "p95_ms": 5.05,
+          "p99_ms": 12.325,
+          "max_ms": 47.485
+        },
+        {
+          "offered_qps": 300,
+          "achieved_qps": 300.11347290410504,
+          "requests": 2400,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 0.876,
+          "p95_ms": 2.853,
+          "p99_ms": 4.828,
+          "max_ms": 7.971
+        },
+        {
+          "offered_qps": 600,
+          "achieved_qps": 600.0877553331205,
+          "requests": 4800,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 0.555,
+          "p95_ms": 1.591,
+          "p99_ms": 2.513,
+          "max_ms": 7.143
+        },
+        {
+          "offered_qps": 1000,
+          "achieved_qps": 1000.1067864021181,
+          "requests": 8000,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 0.446,
+          "p95_ms": 1.372,
+          "p99_ms": 17.758,
+          "max_ms": 92.774
+        },
+        {
+          "offered_qps": 1500,
+          "achieved_qps": 1499.9878875978077,
+          "requests": 12000,
+          "errors": 0,
+          "dropped_client_overload": 0,
+          "p50_ms": 0.382,
+          "p95_ms": 1.713,
+          "p99_ms": 111.517,
+          "max_ms": 186.298
+        }
+      ]
+    }
+  ],
+  "note": "Open-loop: a request is scheduled every 1/rate seconds and its latency runs from the scheduled time, so queueing delay is included (no coordinated omission). 'dropped' counts scheduled requests the load generator itself could not issue because 2000 were already in flight. Load generator, coordinator and shards are separate processes on one laptop sharing 8 threads; each shard runs at most one replica here. SciFact is 5,183 documents, so this measures protocol and coordination overhead more than retrieval work. One run per step; no repetition, so treat differences of a few percent as noise."
+}

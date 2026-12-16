@@ -2,6 +2,7 @@ package cluster
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/rand"
 	"net/http"
@@ -522,5 +523,49 @@ func TestCoordinatorHTTPAPI(t *testing.T) {
 	}
 	if code, body := get("/cache"); code != 200 || !strings.Contains(body, "hits") {
 		t.Errorf("cache: %d %s", code, body)
+	}
+}
+
+func TestOverloadIsShedNotQueued(t *testing.T) {
+	rng := rand.New(rand.NewSource(88))
+	tc := newCluster(t, 1, 1, Config{Algo: "wand", MaxInflight: 2})
+	load(t, tc, randDocs(rng, "a", 50), 50)
+	tc.flaky[0][0].delay.Store(int64(300 * time.Millisecond))
+	var wg sync.WaitGroup
+	var shed, ok atomic.Int64
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, err := tc.co.Search(context.Background(), "kernel buffer", 5)
+			switch {
+			case err == nil:
+				ok.Add(1)
+			case errors.Is(err, ErrOverloaded):
+				shed.Add(1)
+			default:
+				t.Error(err)
+			}
+		}()
+	}
+	wg.Wait()
+	if ok.Load() < 2 || shed.Load() == 0 || ok.Load()+shed.Load() != 8 {
+		t.Fatalf("ok %d shed %d", ok.Load(), shed.Load())
+	}
+	if tc.co.Shed.Load() != uint64(shed.Load()) {
+		t.Fatal("Shed counter")
+	}
+	// Once the burst is over the coordinator serves normally again.
+	tc.flaky[0][0].delay.Store(0)
+	if _, err := tc.co.Search(context.Background(), "kernel", 5); err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(tc.co.Handler())
+	defer srv.Close()
+	tc.co.cfg.MaxInflight = 1
+	tc.co.inflight.Store(5) // pretend a burst is running
+	resp, _ := http.Get(srv.URL + "/search?q=kernel")
+	if resp.StatusCode != http.StatusServiceUnavailable || resp.Header.Get("Retry-After") == "" {
+		t.Fatalf("status %d retry-after %q", resp.StatusCode, resp.Header.Get("Retry-After"))
 	}
 }

@@ -83,6 +83,7 @@ func run() error {
 	bin := flag.String("bin", "", "path to a built cmd/cluster binary (default: build one)")
 	out := flag.String("out", "results", "directory for result files")
 	configs := flag.String("configs", "1x1:nocache,4x1:nocache,4x1:cache", "shards x replicas : cache|nocache, comma separated")
+	dump := flag.String("dump-queries", "", "write the query texts (one per line) to this file for the k6 script, then exit")
 	flag.Parse()
 
 	ds, err := dataset.Load(*beir)
@@ -96,6 +97,9 @@ func run() error {
 	var qs []string
 	for _, q := range train {
 		qs = append(qs, q.Text)
+	}
+	if *dump != "" {
+		return os.WriteFile(*dump, []byte(strings.Join(qs, "\n")+"\n"), 0o644)
 	}
 	var rs []float64
 	for _, s := range strings.Split(*rates, ",") {

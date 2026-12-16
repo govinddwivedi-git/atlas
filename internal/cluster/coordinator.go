@@ -32,7 +32,11 @@ type Config struct {
 	// CacheSize is the number of cached queries (0 disables the cache).
 	CacheSize int
 	CacheTTL  time.Duration // default 30 s
-	Client    *http.Client
+	// MaxInflight bounds concurrently executing (uncached) searches; beyond it
+	// Search fails fast with ErrOverloaded instead of queueing without limit.
+	// 0 means unlimited.
+	MaxInflight int
+	Client      *http.Client
 }
 
 // Hit is a merged result.
@@ -74,7 +78,13 @@ type Coordinator struct {
 	gens map[string]uint64 // replica URL -> last generation seen
 
 	flight sync.Map // query key -> *call (in-flight de-duplication)
+
+	inflight atomic.Int64
+	Shed     atomic.Uint64 // searches rejected by MaxInflight
 }
+
+// ErrOverloaded is returned when MaxInflight searches are already running.
+var ErrOverloaded = errors.New("cluster: overloaded")
 
 type call struct {
 	done chan struct{}
@@ -237,6 +247,14 @@ func (c *Coordinator) Search(ctx context.Context, text string, k int) (Result, e
 }
 
 func (c *Coordinator) search(ctx context.Context, text string, k int) (Result, error) {
+	if max := int64(c.cfg.MaxInflight); max > 0 {
+		if c.inflight.Add(1) > max {
+			c.inflight.Add(-1)
+			c.Shed.Add(1)
+			return Result{}, ErrOverloaded
+		}
+		defer c.inflight.Add(-1)
+	}
 	n := len(c.shards)
 	type stat struct {
 		resp StatsResp
