@@ -5,7 +5,7 @@ The core (text analysis, inverted index, file format, compression, ranking,
 WAND, segment merging, shard coordination) is implemented in this repository
 rather than taken from a search library.
 
-**Status:** Phase 4 complete (crawler, near-duplicate detection, PageRank, spelling, autocomplete, web UI), on top of Phase 3 (WAND, Block-Max WAND, phrase queries), Phase 2 (on-disk segments, SPIMI, format v2) and Phase 1 (BM25, SciFact evaluation). Next: incremental updates and segment merging (Phase 5).
+**Status:** Phases 0-7 complete: BM25 and SciFact evaluation, on-disk segments, WAND / Block-Max WAND / phrases, crawler, PageRank, spelling, UI, incremental updates with tombstones and tiered merging, sharding with a coordinator, replicas and a cache, and load tests. Phase 8 (hybrid/semantic search, optional) was not started. Measurements are in [BENCHMARKS.md](BENCHMARKS.md); known limitations are stated in each phase's section.
 
 ## Requirements
 
@@ -25,9 +25,11 @@ go mod edit -module NEW/PATH
 ## Layout
 
 ```
-cmd/        fetchdata, eval, indexer, bench, crawl, atlas
+cmd/        fetchdata, eval, indexer, bench, crawl, atlas, cluster, loadtest
 internal/   dataset, analysis, codec, index, search, eval, runinfo,
-            docstore, htmlx, crawl, dedup, pagerank, suggest, snippet, site, web
+            docstore, htmlx, crawl, dedup, pagerank, suggest, snippet, site, web, cluster
+loadtest/   k6 script (not run) and the query list
+scripts/    gen_benchmarks.py (BENCHMARKS.md from results/)
 testdata/   small hand-made fixtures used by tests
 data/       downloaded datasets (git-ignored)
 ```
