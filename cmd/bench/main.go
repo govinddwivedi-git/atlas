@@ -44,6 +44,8 @@ func main() {
 		err = queryCmd(os.Args[2:])
 	case "segments":
 		err = segmentsCmd(os.Args[2:])
+	case "cluster":
+		err = clusterCmd(os.Args[2:])
 	case "algos":
 		err = algosCmd(os.Args[2:])
 	default:
@@ -56,7 +58,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: bench build|query|algos|segments [flags]")
+	fmt.Fprintln(os.Stderr, "usage: bench build|query|algos|segments|cluster [flags]")
 	os.Exit(2)
 }
 

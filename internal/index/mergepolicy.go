@@ -183,3 +183,23 @@ func (ix *Index) mergeWindow(cur *state, start, end int) error {
 	}
 	return nil
 }
+
+// Compact merges every segment into one, dropping deleted documents. It is
+// what a shard does to make its statistics exactly those of its live documents.
+func (ix *Index) Compact() error {
+	ix.wmu.Lock()
+	defer ix.wmu.Unlock()
+	ix.rmu.Lock()
+	cur := ix.cur
+	ix.rmu.Unlock()
+	if cur == nil {
+		return fmt.Errorf("index: closed")
+	}
+	if len(cur.handles) == 0 {
+		return nil
+	}
+	if len(cur.handles) == 1 && cur.dels[0].Count() == 0 {
+		return nil
+	}
+	return ix.mergeWindow(cur, 0, len(cur.handles))
+}
