@@ -210,7 +210,7 @@ func FuzzRunReader(f *testing.F) {
 	f.Fuzz(func(t *testing.T, b []byte) {
 		p := filepath.Join(t.TempDir(), "run")
 		os.WriteFile(p, b, 0o644)
-		r, err := openRun(p, 0)
+		r, err := openRun(p, 0, 1<<16)
 		if err != nil {
 			return
 		}

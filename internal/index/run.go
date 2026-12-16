@@ -122,7 +122,7 @@ type runReader struct {
 	df  int    // postings of the current record not yet read
 }
 
-func openRun(path string, idx int) (*runReader, error) {
+func openRun(path string, idx, bufSize int) (*runReader, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -138,7 +138,7 @@ func openRun(path string, idx int) (*runReader, error) {
 	}
 	r := &runReader{idx: idx, f: f, size: st.Size(), crc: crc32.New(crcTable)}
 	r.lr = &io.LimitedReader{R: f, N: st.Size() - 4} // everything but the stored CRC
-	r.br = bufio.NewReaderSize(io.TeeReader(r.lr, r.crc), 1<<16)
+	r.br = bufio.NewReaderSize(io.TeeReader(r.lr, r.crc), bufSize)
 	var m [4]byte
 	if _, err := io.ReadFull(r.br, m[:]); err != nil || m != runMagic {
 		f.Close()

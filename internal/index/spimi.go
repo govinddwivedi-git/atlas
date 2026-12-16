@@ -193,8 +193,12 @@ func (b *Builder) merge(w *segmentWriter) error {
 			r.close()
 		}
 	}()
+	// Each run needs a read buffer. A fixed 64 KiB each costs 64 MiB for 1000
+	// runs, which defeats a small memory budget, so the buffers share it
+	// (but never shrink below one disk page's worth, or reads get tiny).
+	bufSize := int(min(max(b.budget/int64(max(len(b.runs), 1)), 4<<10), 64<<10))
 	for i, path := range b.runs {
-		r, err := openRun(path, i)
+		r, err := openRun(path, i, bufSize)
 		if err != nil {
 			return err
 		}
