@@ -1,0 +1,157 @@
+{
+  "time_utc": "2026-12-16T13:14:11Z",
+  "go_version": "go1.26.0",
+  "goos": "windows",
+  "goarch": "amd64",
+  "num_cpu": 8,
+  "cpu_model": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "power_source": "ac",
+  "ram_bytes": 8215089152,
+  "git_commit": "b6262579a1b1ad3a495edd2dc3e404359896079b",
+  "git_dirty": false,
+  "command_line": [
+    "C:\\Users\\hp\\AppData\\Local\\Temp\\go-build1327238456\\b001\\exe\\bench.exe",
+    "cluster",
+    "-seconds",
+    "5"
+  ],
+  "docs": 5183,
+  "queries": 809,
+  "k": 10,
+  "results_identical_to_single_index": true,
+  "rows": [
+    {
+      "shards": 1,
+      "sequential_latency": {
+        "queries": 2427,
+        "mean_us": 1224.829336629584,
+        "p50_us": 1085.9,
+        "p95_us": 2318.4,
+        "p99_us": 3259.2,
+        "max_us": 5761.7
+      },
+      "throughput_qps_16_clients": 2766.1264824415775,
+      "latency_under_16_clients": {
+        "queries": 13850,
+        "mean_us": 5777.541133574002,
+        "p50_us": 4948.8,
+        "p95_us": 12334,
+        "p99_us": 18050.3,
+        "max_us": 73183.4
+      },
+      "cached_latency_zipf_repeats": {
+        "queries": 5000,
+        "mean_us": 150.17267999999996,
+        "p50_us": 1,
+        "p95_us": 1200.2,
+        "p99_us": 2264.8,
+        "max_us": 4926.8
+      },
+      "cache_hit_ratio": 0.8844,
+      "load_seconds": 3.6841419,
+      "avg_segments_per_shard": 1,
+      "min_docs_per_shard": 5183,
+      "max_docs_per_shard": 5183
+    },
+    {
+      "shards": 2,
+      "sequential_latency": {
+        "queries": 2427,
+        "mean_us": 1722.635887927479,
+        "p50_us": 1418.3,
+        "p95_us": 3419.5,
+        "p99_us": 5837.8,
+        "max_us": 48159.6
+      },
+      "throughput_qps_16_clients": 1333.6982249672742,
+      "latency_under_16_clients": {
+        "queries": 6679,
+        "mean_us": 11982.10181164847,
+        "p50_us": 10778.6,
+        "p95_us": 24510.9,
+        "p99_us": 34061.6,
+        "max_us": 66340.2
+      },
+      "cached_latency_zipf_repeats": {
+        "queries": 5000,
+        "mean_us": 192.23216,
+        "p50_us": 1.2,
+        "p95_us": 1510.9,
+        "p99_us": 2687.7,
+        "max_us": 13749.2
+      },
+      "cache_hit_ratio": 0.8844,
+      "load_seconds": 4.1187987,
+      "avg_segments_per_shard": 1,
+      "min_docs_per_shard": 2578,
+      "max_docs_per_shard": 2605
+    },
+    {
+      "shards": 4,
+      "sequential_latency": {
+        "queries": 2427,
+        "mean_us": 1771.8063452822373,
+        "p50_us": 1515.7,
+        "p95_us": 3537.4,
+        "p99_us": 5095.8,
+        "max_us": 7686.9
+      },
+      "throughput_qps_16_clients": 858.162523300887,
+      "latency_under_16_clients": {
+        "queries": 4304,
+        "mean_us": 18614.578810408933,
+        "p50_us": 16266.4,
+        "p95_us": 33487,
+        "p99_us": 54007.2,
+        "max_us": 152821.4
+      },
+      "cached_latency_zipf_repeats": {
+        "queries": 5000,
+        "mean_us": 212.76009999999997,
+        "p50_us": 1.5,
+        "p95_us": 1631.1,
+        "p99_us": 3088.8,
+        "max_us": 8108.9
+      },
+      "cache_hit_ratio": 0.8844,
+      "load_seconds": 4.3999765,
+      "avg_segments_per_shard": 1,
+      "min_docs_per_shard": 1281,
+      "max_docs_per_shard": 1314
+    },
+    {
+      "shards": 8,
+      "sequential_latency": {
+        "queries": 2427,
+        "mean_us": 2391.9932014833144,
+        "p50_us": 2080.2,
+        "p95_us": 4531.3,
+        "p99_us": 6344.7,
+        "max_us": 11632.7
+      },
+      "throughput_qps_16_clients": 496.0740761417878,
+      "latency_under_16_clients": {
+        "queries": 2488,
+        "mean_us": 32176.418649517676,
+        "p50_us": 29991.2,
+        "p95_us": 53279.2,
+        "p99_us": 66865.3,
+        "max_us": 90526.6
+      },
+      "cached_latency_zipf_repeats": {
+        "queries": 5000,
+        "mean_us": 312.43562000000014,
+        "p50_us": 1.5,
+        "p95_us": 2264.5,
+        "p99_us": 4424.6,
+        "max_us": 67427.8
+      },
+      "cache_hit_ratio": 0.8844,
+      "load_seconds": 6.3023885,
+      "avg_segments_per_shard": 1,
+      "min_docs_per_shard": 628,
+      "max_docs_per_shard": 664
+    }
+  ],
+  "note": "Coordinator, all shards and the load generator share one process and one 8-thread CPU, talking HTTP/JSON over loopback, so more shards means more goroutines competing for the same cores, not more machines. Each query is two RPC rounds per shard (statistics, then scoring). Sequential = one client, no cache. Throughput = 16 concurrent clients, no cache, for the stated duration. Cached = a cache of 4096 entries and queries drawn from the train queries with a Zipf(1.1) popularity (so repeats are common by construction). SciFact is small (5,183 docs): per-shard work is microseconds, so network and coordination overhead dominate; the numbers say nothing about large collections."
+}

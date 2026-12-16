@@ -461,3 +461,66 @@ func TestShardRejectsBadRequests(t *testing.T) {
 		t.Error("shard without replicas accepted")
 	}
 }
+
+func TestCoordinatorHTTPAPI(t *testing.T) {
+	tc := newCluster(t, 2, 1, Config{Algo: "wand", CacheSize: 8})
+	srv := httptest.NewServer(tc.co.Handler())
+	defer srv.Close()
+	post := func(path, body string) (*http.Response, string) {
+		resp, err := http.Post(srv.URL+path, "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b := new(strings.Builder)
+		buf := make([]byte, 4096)
+		for {
+			n, err := resp.Body.Read(buf)
+			b.Write(buf[:n])
+			if err != nil {
+				break
+			}
+		}
+		return resp, b.String()
+	}
+	if resp, body := post("/write", `{"docs":[{"id":"x1","title":"Kernel notes","text":"the kernel scheduler and the allocator"},{"id":"x2","text":"garbage collector pauses"}]}`); resp.StatusCode != 200 {
+		t.Fatalf("write: %s %s", resp.Status, body)
+	}
+	get := func(u string) (int, string) {
+		resp, err := http.Get(srv.URL + u)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b := new(strings.Builder)
+		buf := make([]byte, 4096)
+		for {
+			n, err := resp.Body.Read(buf)
+			b.Write(buf[:n])
+			if err != nil {
+				break
+			}
+		}
+		return resp.StatusCode, b.String()
+	}
+	if code, body := get("/search?q=kernel+scheduler&k=5"); code != 200 || !strings.Contains(body, `"x1"`) || strings.Contains(body, `"x2"`) {
+		t.Fatalf("search: %d %s", code, body)
+	}
+	for _, bad := range []string{"/search", "/search?q=a&k=0", "/search?q=a&k=101", "/search?q=a&k=x", "/search?q=" + strings.Repeat("a", 1001)} {
+		if code, _ := get(bad); code != http.StatusBadRequest {
+			t.Errorf("%s: status %d, want 400", bad, code)
+		}
+	}
+	if resp, _ := post("/write", `{"docs": not json`); resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("bad json: %s", resp.Status)
+	}
+	if code, _ := get("/write"); code != http.StatusMethodNotAllowed {
+		t.Errorf("GET /write: %d", code)
+	}
+	if resp, _ := post("/compact", ""); resp.StatusCode != 200 {
+		t.Errorf("compact: %s", resp.Status)
+	}
+	if code, body := get("/cache"); code != 200 || !strings.Contains(body, "hits") {
+		t.Errorf("cache: %d %s", code, body)
+	}
+}
