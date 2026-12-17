@@ -1,0 +1,9 @@
+.git
+.github
+data/*
+!data/demo-site
+results
+index
+loadtest
+scripts
+*.md

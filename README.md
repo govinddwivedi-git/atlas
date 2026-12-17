@@ -454,7 +454,8 @@ number appears anywhere in this repository.
 
 Crawls only the hosts and path prefixes named below (`-allow` + `-prefix`), obeys robots.txt (all three allow these
 paths), waits 1 s between requests to a host, and sends the user agent `AtlasBot/0.1 (learning project)`. The crawl took
-about 25 minutes. Crawled pages are **not** committed (`data/` is git-ignored); they belong to their publishers.
+about 25 minutes. The resulting index (`data/demo-site`, 41 MB) **is** committed so the hosted demo can be built from the repo alone; the
+crawled content belongs to its publishers and stays under their licences (see `NOTICE`). All other `data/` contents stay git-ignored.
 
 ```
 UA="AtlasBot/0.1 (learning project)"
@@ -473,7 +474,23 @@ Queries worth trying: `garbage collector` (Python `gc`, Go GC guide and blog tog
 `"write ahead log"` (phrase), `asyncio event loop`, and the typo `garbage collectr` (did-you-mean). Relevance on this
 corpus has not been measured (no judgments exist); only SciFact is evaluated.
 
+### Deploy the demo (Render)
+
+The repo ships a `Dockerfile` (static Go build + the committed index, runs as a non-root user and binds `$PORT`) and a
+`render.yaml` Blueprint. On Render: **New > Blueprint**, pick this repo, and apply; it health-checks `/healthz`. Any
+Docker host works the same way:
+
+```
+docker build -t atlas-demo .
+docker run --rm -p 8080:8080 atlas-demo      # http://127.0.0.1:8080/
+```
+
+The server is read-only and has no authentication, which is fine for a public demo of public docs; it sets a strict
+CSP and request timeouts. On Render's free plan the service sleeps when idle, so the first request after a pause is slow.
+To refresh the index, re-run the crawl commands above and commit `data/demo-site`.
+
+
 ## License and data
 
-Code: MIT (see `LICENSE`). The SciFact dataset (BEIR) is downloaded by `cmd/fetchdata` and is **not** part of this
+Code: MIT (see `LICENSE`). The committed demo index is third-party documentation under its publishers' licences, listed in `NOTICE`. The SciFact dataset (BEIR) is downloaded by `cmd/fetchdata` and is **not** part of this
 repository; it is covered by its own terms, which you should read before reuse. `testdata/` holds a small hand-made fixture.

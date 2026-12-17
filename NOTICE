@@ -1,0 +1,16 @@
+Demo index (data/demo-site)
+
+data/demo-site is a search index built from pages crawled from the sites below,
+with robots.txt respected and a polite crawl rate (see README, "Demo: search
+real programming docs"). It stores page text, titles and links so the hosted
+demo can show titles, snippets and links back to the originals. Every result
+links to its source page; the content belongs to its publishers and remains
+under their licences:
+
+  - Python documentation (docs.python.org/3): PSF License, https://docs.python.org/3/license.html
+  - The Go website and blog (go.dev): BSD-3-Clause, https://go.dev/LICENSE
+  - PostgreSQL documentation (postgresql.org/docs): PostgreSQL License, https://www.postgresql.org/about/licence/
+
+The MIT License in LICENSE covers the Atlas source code, not this data. If you
+are a publisher and want your pages removed, open an issue and they will be
+deleted from the index.

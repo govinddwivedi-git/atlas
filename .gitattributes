@@ -1,3 +1,5 @@
 * text=auto eol=lf
 # test.tsv deliberately uses CRLF to test line-ending handling
 testdata/mini/qrels/test.tsv -text
+# The demo index is binary/TSV data read byte-for-byte; never normalise it.
+data/demo-site/** -text

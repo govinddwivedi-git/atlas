@@ -1,4 +1,7 @@
-data/
+# Local datasets and crawls are ignored, except the small demo index that the
+# hosted demo is built from (see NOTICE for its licensing).
+data/*
+!data/demo-site/
 *.test
 *.out
 /bin/
